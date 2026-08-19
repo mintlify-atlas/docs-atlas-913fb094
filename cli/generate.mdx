@@ -1,0 +1,93 @@
+---
+title: "48hfp generate — AI Film Treatment Generation"
+sidebarTitle: "generate"
+description: "Generate AI film treatments via Gemini with structured JSON output, retry backoff, versioned Markdown files, and a four-rule festival compliance checklist."
+---
+
+The `generate` command is the core creative output of 48HFP-Studio. It assembles the complete hierarchical system prompt from your active global state — team profile, all four active constraint sets, and the Friday Draw parameters — then calls the Gemini API with a structured JSON output schema (`TreatmentOutput`) to produce a film treatment guaranteed to address every festival requirement. The result is saved as a versioned Markdown file and a compliance checklist is rendered in the terminal to confirm festival rules were satisfied.
+
+<Warning>
+  Generation requires a recorded Friday Draw. Run `48hfp draw wizard` at the Friday night kickoff before attempting to generate. Without genre, character, prop, and line data the system prompt is incomplete.
+</Warning>
+
+## `48hfp generate`
+
+```bash
+# Standard generation with all defaults
+48hfp generate
+
+# Override the Gemini model
+48hfp generate --model gemini-2.0-flash
+
+# Save output to a custom directory
+48hfp generate --output-dir ./my_treatments
+
+# Dry run — compile and preview the prompt without calling the API
+48hfp generate --dry-run
+```
+
+<ParamField query="--model" type="string" placeholder="-m">
+  Gemini model name to use for this generation run. Resolution order: `--model` flag → `GEMINI_MODEL` environment variable → hardcoded default `gemini-3.7-flash`.
+</ParamField>
+
+<ParamField query="--output-dir" type="path" placeholder="-o">
+  Custom directory path for saving the generated treatment Markdown file. Defaults to `{active_workspace}/outputs/` if not specified.
+</ParamField>
+
+<ParamField query="--dry-run" type="boolean">
+  Compile and display the full hierarchical system prompt without making any API call. Exits with a success message confirming the prompt compiled cleanly. No API credits are consumed.
+</ParamField>
+
+<Tip>
+  Use `--dry-run` before your first generation of the weekend to audit exactly what context Gemini will receive. Verify that your active constraint names, character details, prop, and required line all appear correctly in the compiled prompt.
+</Tip>
+
+### How generation works
+
+<Steps>
+  <Step title="Compile the system prompt">
+    `PromptBuilder.compile_system_prompt()` aggregates the team profile, all four active constraint sets (logistical, directorial, thematic, idea), and the Friday Draw into a single hierarchical prompt string.
+  </Step>
+  <Step title="Call Gemini API with structured output">
+    `InferenceEngine.generate_treatment()` sends the prompt to the Gemini model with `response_mime_type="application/json"` and `response_schema=TreatmentOutput` to enforce a structured Pydantic-validated response.
+  </Step>
+  <Step title="Retry on transient errors">
+    If the API returns a transient error (HTTP 500, 502, 503, 504, rate limit, or overloaded response), the engine retries up to **3 times** with exponential backoff (1 s → 2 s → 4 s) before raising an `InferenceError`.
+  </Step>
+  <Step title="Save versioned Markdown file">
+    The treatment is written to a versioned file (`treatment_v01.md`, `treatment_v02.md`, …) so re-running generate never overwrites a previous result.
+  </Step>
+  <Step title="Display summary panel">
+    A Rich panel shows the output file path, film title, genre blend, logline, and the four-item Festival Compliance Checklist.
+  </Step>
+</Steps>
+
+### Festival Compliance Checklist
+
+After a successful generation, the terminal panel reports pass (✔) or fail (✘) for each of the four festival rules verified by the structured output schema:
+
+| Rule | Description |
+|---|---|
+| **Verbatim Dialogue Line** | The required line of dialogue appears verbatim in the treatment |
+| **Required Prop Usage** | The physical prop is used meaningfully in the story |
+| **Character Name & Trait** | The required character name and trait are present and linked |
+| **Runtime Pacing (4–7 mins)** | The treatment is structured for a 4–7 minute final film |
+
+### Environment variables
+
+| Variable | Purpose |
+|---|---|
+| `GEMINI_API_KEY` | Required. Your Google Gemini API key. |
+| `GEMINI_MODEL` | Optional model name override. Falls back to `gemini-3.7-flash`. |
+
+---
+
+## `48hfp prompt`
+
+A top-level convenience command that compiles and displays the full hierarchical system prompt without calling the API or generating any output. Identical in output to `48hfp draw prompt` — both compile the same `PromptBuilder.compile_system_prompt()` result.
+
+```bash
+48hfp prompt
+```
+
+No arguments or options. Use this to inspect the assembled prompt at any time without touching the draw subcommand group.

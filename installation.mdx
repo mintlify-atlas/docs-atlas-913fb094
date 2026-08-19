@@ -1,0 +1,135 @@
+---
+title: "Install 48HFP-Studio and Configure Gemini API"
+sidebarTitle: "Installation"
+description: "Install 48HFP-Studio on Python 3.11+, set up all required dependencies via pip, and configure your Gemini API key for text and image generation."
+---
+
+Before you can generate your first film treatment, you need a working Python environment, the project dependencies, and a valid Google Gemini API key. This page walks through every step from cloning the repository to verifying that the `48hfp` command is available in your shell. The entire installation takes under five minutes on a standard development machine.
+
+## Prerequisites
+
+<CardGroup cols={2}>
+  <Card title="Python 3.11+" icon="python">
+    48HFP-Studio requires Python 3.11 or later. Check your version with `python --version` before proceeding.
+  </Card>
+  <Card title="Gemini API Key" icon="key">
+    A valid Google Gemini API key is required for all generative features. Obtain one from [Google AI Studio](https://aistudio.google.com/).
+  </Card>
+</CardGroup>
+
+## Installation Steps
+
+<Steps>
+  <Step title="Clone the Repository">
+    Clone the 48HFP-Studio repository and navigate into the project directory:
+
+    ```bash
+    git clone https://github.com/AMBloom/48hfp-studio.git
+    cd 48hfp-studio
+    ```
+  </Step>
+
+  <Step title="Install Dependencies">
+    Install all required Python packages using the provided requirements file:
+
+    ```bash
+    pip install -r requirements.txt
+    ```
+
+    This installs the following packages:
+
+    | Package | Version | Purpose |
+    |---|---|---|
+    | `typer[all]` | ≥ 0.12.0 | CLI framework with Rich integration |
+    | `rich` | ≥ 13.7.0 | Terminal formatting and panels |
+    | `pydantic` | ≥ 2.6.0 | Data validation and model schemas |
+    | `pyyaml` | ≥ 6.0.1 | YAML config reading and writing |
+    | `google-genai` | ≥ 0.1.0 | Google Gemini API client |
+    | `textual` | ≥ 0.40.0 | Terminal User Interface framework |
+    | `python-dotenv` | ≥ 1.0.0 | `.env` file loading |
+    | `pandas` | ≥ 2.0.0 | Shot list CSV export |
+
+    <Tip>
+      If you plan to contribute to or extend 48HFP-Studio, install the package in editable mode instead. This registers the `48hfp` entry point while keeping your local source changes live:
+
+      ```bash
+      pip install -e .
+      ```
+    </Tip>
+  </Step>
+
+  <Step title="Configure Your Gemini API Key">
+    Set your Gemini API key and model as environment variables. The model identifier shown below is the recommended default for treatment and screenplay generation:
+
+    <CodeGroup>
+      ```bash macOS / Linux
+      export GEMINI_API_KEY="your_api_key_here"
+      export GEMINI_MODEL="gemini-3.7-flash"
+      ```
+
+      ```powershell Windows (PowerShell)
+      $env:GEMINI_API_KEY = "your_api_key_here"
+      $env:GEMINI_MODEL = "gemini-3.7-flash"
+      ```
+    </CodeGroup>
+
+    To make these variables persist across terminal sessions, add the `export` lines to your shell profile (e.g., `~/.bashrc`, `~/.zshrc`).
+
+    <Note>
+      You can also configure your API key interactively without touching environment variables. Launch the TUI with `48hfp`, then press `S` to open the **Settings** screen. Any key you enter there is automatically persisted to a local `.env` file in your project directory, which is loaded on every subsequent startup via `python-dotenv`.
+    </Note>
+  </Step>
+
+  <Step title="Verify the Installation">
+    Confirm that the `48hfp` CLI entry point is registered and accessible:
+
+    ```bash
+    48hfp --version
+    ```
+
+    Expected output:
+
+    ```text
+    48HFP-Studio version 3.0.0
+    ```
+
+    Then run the `info` command to verify that your environment, workspace state, and profile are all readable:
+
+    ```bash
+    48hfp info
+    ```
+
+    The info panel reports the active CLI version, the currently loaded workspace path, the configured team profile (including all four active constraint slots), and the status of the Friday Night Draw.
+
+    <Warning>
+      If `48hfp` is not found after running `pip install -r requirements.txt`, your Python scripts directory may not be on your `PATH`. Try running with `python -m studio.cli` as a fallback, or use `pip install -e .` to register the entry point explicitly.
+    </Warning>
+  </Step>
+</Steps>
+
+## Installed Entry Point
+
+The `pip install -e .` path registers the CLI entry point as defined in `pyproject.toml`:
+
+```toml
+[project.scripts]
+48hfp = "studio.cli:app"
+```
+
+This maps the `48hfp` shell command directly to the `app` Typer instance in `studio/cli.py`, which launches the TUI when called with no subcommand or dispatches to the appropriate subcommand group otherwise.
+
+## What Gets Installed
+
+The `pyproject.toml` declares the following project metadata that governs package discovery and build:
+
+```toml
+[project]
+name = "48hfp-studio"
+version = "3.0.0"
+requires-python = ">=3.11"
+
+[tool.setuptools.packages.find]
+include = ["studio*"]
+```
+
+Only the `studio` package and its sub-modules are included in the installed distribution. No other top-level directories are bundled.

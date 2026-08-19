@@ -1,20 +1,68 @@
 ---
-title: "Introduction"
-description: "Welcome to your project"
+title: "48HFP-Studio: Terminal AI Co-Pilot for Film Festival Pre-Production"
+sidebarTitle: "Home"
+description: "48HFP-Studio is a terminal-native AI co-pilot that takes your indie film team from Friday Night Draw through treatment, screenplay, shot list, and storyboards — all in 48 hours."
 ---
 
-Write a short description of your product here. What it does, who it's for, and what they can accomplish with it.
+48HFP-Studio is an open-source, terminal-native AI co-pilot built for indie film teams competing in the 48 Hour Film Project and similar short film festivals. Powered by Google Gemini and built on the Textual TUI framework, it orchestrates your entire pre-production pipeline — from capturing your Friday Night Draw requirements to generating a festival-compliant treatment, a `.fountain` screenplay, a StudioBinder-style shot list, and 16:9 pre-vis storyboard panels.
 
-<Tip>
-  Ready to make this your own? Start by editing this page. Update your `docs.json` file to customize your site. Then fill out the [Quickstart](/quickstart) page.
-</Tip>
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/installation">
+    Install 48HFP-Studio and configure your Gemini API key in under five minutes.
+  </Card>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Launch the TUI, record your Friday Draw, and generate your first film treatment.
+  </Card>
+  <Card title="CLI Reference" icon="terminal" href="/cli/overview">
+    Full reference for every command, subcommand, and flag in the `48hfp` CLI.
+  </Card>
+  <Card title="Core Concepts" icon="lightbulb" href="/concepts/workspace">
+    Understand workspaces, constraint sets, the Friday Draw, and the prompt engine.
+  </Card>
+</CardGroup>
 
-<Card title="Quickstart" icon="rocket" href="/quickstart">
-  This card links to the quickstart page in your project.
-</Card>
-<Card title="Components" icon="puzzle-piece" href="https://mintlify.com/docs/components">
-  Add cards, callouts, steps, tabs, and more to design and structure your pages.
-</Card>
-<Card title="Settings" icon="gear" href="https://mintlify.com/docs/organize/settings">
-  Set your site name, branding, and navigation in the `docs.json` file.
-</Card>
+## What 48HFP-Studio Does
+
+The 48 Hour Film Project gives your team a genre, a character, a required prop, and a verbatim line of dialogue at the Friday kickoff. You then have exactly 48 hours to write, shoot, edit, and deliver a 4-to-7-minute film. 48HFP-Studio eliminates the blank-page problem and the rules-checking anxiety by turning those festival requirements into AI-generated pre-production assets — all enforced against the festival's immutable compliance rules.
+
+<Steps>
+  <Step title="Initialize a workspace">
+    Run `48hfp workspace init my-film` to create a versioned project directory with folders for outputs, screenplays, shot lists, and storyboards.
+  </Step>
+  <Step title="Configure your team">
+    Run `48hfp config setup` to onboard your team name, crew roster, cast details, and available gear. This context feeds directly into every AI generation.
+  </Step>
+  <Step title="Record the Friday Draw">
+    At kickoff, run `48hfp draw wizard` to capture your assigned genres, required character, prop, and verbatim dialogue line. Every generation is locked to these parameters.
+  </Step>
+  <Step title="Generate your pre-production pipeline">
+    Launch the TUI with `48hfp` and press `G` to generate a festival-compliant treatment. From there, generate your `.fountain` screenplay, export a StudioBinder shot list CSV, and render pre-vis storyboard frames — all without leaving the terminal.
+  </Step>
+</Steps>
+
+## The Full Pipeline
+
+<CardGroup cols={2}>
+  <Card title="Film Treatment" icon="film" href="/guides/generating-treatment">
+    AI-generated 6-part treatment with title, logline, character roster, three-act synopsis, scene breakdown, dialogue snippets, and a Festival Compliance Checklist.
+  </Card>
+  <Card title="Screenplay Engine" icon="scroll" href="/guides/screenplay-engine">
+    Adapts your treatment into a production-ready `.fountain` screenplay with a paginated syntax-highlighted TUI viewer.
+  </Card>
+  <Card title="Shot List & Storyboards" icon="camera" href="/guides/shot-list-storyboards">
+    Breaks your screenplay into a StudioBinder-format shot list exported to CSV, with autonomous 16:9 monochrome pre-vis storyboard generation.
+  </Card>
+  <Card title="Constraint Library" icon="sliders" href="/concepts/constraints">
+    Build reusable Logistical, Directorial Vision, Thematic Framework, and Idea Seed constraint sets that prime every AI generation to your team's reality.
+  </Card>
+  <Card title="Filmmaker Quiz" icon="circle-question" href="/guides/filmmaker-quiz">
+    Take a 10-question personality quiz to discover your Director Archetype and automatically activate matching creative constraints.
+  </Card>
+  <Card title="Safe-Write Versioning" icon="layer-group" href="/guides/versioning-outputs">
+    Zero-padded non-overwrite versioning keeps every treatment, screenplay, shot list, and storyboard draft safely on disk.
+  </Card>
+</CardGroup>
+
+<Note>
+  48HFP-Studio requires a valid Google Gemini API key. See [Environment Configuration](/configuration/environment) for setup instructions.
+</Note>

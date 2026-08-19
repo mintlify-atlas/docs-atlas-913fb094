@@ -1,0 +1,118 @@
+---
+title: "Navigating the 48HFP-Studio Terminal Interface"
+sidebarTitle: "TUI Walkthrough"
+description: "Tour the Textual TUI layout — persistent Header HUD, Navigation Sidebar, and the four split-pane workspace views — with every keyboard shortcut mapped."
+---
+
+48HFP-Studio ships as a fully keyboard-navigable Terminal User Interface built with [Textual](https://textual.textualize.io/). Every workspace — treatments, screenplays, shot lists, and storyboards — lives inside a single terminal session. Once you launch the app, you never need to leave the terminal to complete your entire pre-production pipeline.
+
+## Launching the TUI
+
+Start the interface with no arguments:
+
+```bash
+48hfp
+```
+
+The app mounts three persistent zones: the **Header HUD** pinned to the top, the **Navigation Sidebar** on the left, and the **main workspace area** filling the rest of the screen.
+
+## Layout Overview
+
+<CardGroup cols={3}>
+  <Card title="Header HUD" icon="film">
+    Displays the app version, the active workspace name, and the loaded team name. Updates reactively whenever you switch workspaces or save a profile.
+  </Card>
+  <Card title="Navigation Sidebar" icon="sidebar">
+    34-character-wide panel containing view-switcher buttons (Treatment, Screenplay, Shot List, Storyboards) and action buttons for every modal workflow.
+  </Card>
+  <Card title="Workspace Area" icon="rectangle-wide">
+    The full-height, full-width main canvas. Only one workspace view is visible at a time; the active view is toggled by the sidebar or keyboard shortcuts.
+  </Card>
+</CardGroup>
+
+## Keyboard Shortcuts
+
+All bindings are registered on `StudioApp` and work from any view.
+
+| Key | Action |
+|-----|--------|
+| `1` | Switch to Treatment workspace |
+| `2` | Switch to Screenplay workspace |
+| `3` | Switch to Shot List workspace |
+| `4` | Switch to Storyboards workspace |
+| `W` | Open Workspace Manager modal |
+| `P` | Open Team Profile Setup modal |
+| `D` | Open Friday Draw Wizard modal |
+| `G` | Generate treatment (background worker) |
+| `O` | Open Load Drafts browser |
+| `Z` | Open Filmmaker Personality Quiz |
+| `L` | Open Constraint Library |
+| `S` | Open API & Inference Settings |
+| `Q` / `Ctrl+C` | Quit |
+
+<Note>
+  Pressing `G` fires an `@work(thread=True)` background worker so the TUI stays responsive during Gemini API calls. You will see a loading indicator in the Output Pane while generation is in progress.
+</Note>
+
+## Workspace Views
+
+<Tabs>
+  <Tab title="Treatment Workspace">
+    The default view when the app starts. It is a **split-pane layout**:
+
+    - **Recipe Pane (left):** Displays a live summary of every active constraint — team name, location, logistical constraint, directorial vision, thematic framework, idea seed, and the full Friday Draw parameters. An **Additional Filmmaker Directives** text area at the bottom lets you pass per-run instructions directly into the prompt without modifying the constraint library. The **⚡ Generate Treatment [G]** button sits at the very bottom of this pane.
+    - **Output Pane (right):** Renders the generated treatment as scrollable Markdown. While generation is running, a `LoadingIndicator` replaces the Markdown widget. Once a treatment exists, the **Revision Pane** docks at the bottom of this pane.
+    - **Revision Pane:** A docked sub-panel inside the Output Pane that exposes a notes text area, a **🔄 Submit Revision** button, and a **🎬 Generate Screenplay [S]** button. It only appears after a treatment has been generated or loaded.
+  </Tab>
+  <Tab title="Screenplay Workspace">
+    A **paginated portrait-paper view** that displays the active `.fountain` screenplay. The page container is 76 characters wide with up to 52 lines per page, simulating a physical script page.
+
+    - **Fountain syntax highlighting** is applied via a custom `RegexHighlighter`: scene headings (`INT./EXT.`) render in bold cyan, character names in bold yellow, parentheticals in italic magenta, dialogue in bold green, and transitions in bold white.
+    - **Page Up / Page Down** toolbar buttons and a page indicator (`Page X of Y`) navigate between pages.
+    - A **🎥 Generate Shot List [3]** button in the toolbar fires shot list generation directly from this view.
+    - If no screenplay exists yet, an empty-state panel displays with a prompt to generate one.
+  </Tab>
+  <Tab title="Shot List Workspace">
+    A **StudioBinder-style `DataTable`** rendering every `ShotItem` in the active shot list. Columns are: Shot, Scene, Location, Setup, Shot Size, Camera Movement, Cast, and Description.
+
+    - Zebra striping and row-cursor navigation are enabled by default.
+    - An async background worker populates the table after generation completes without blocking the TUI.
+    - A **🖼️ Generate Storyboards** button in the toolbar triggers storyboard image generation for all shots.
+    - If no shot list exists, an empty-state panel prompts you to generate one from the active screenplay.
+  </Tab>
+  <Tab title="Storyboards Workspace">
+    Displays the collection of generated 16:9 monochrome `.png` storyboard frames. Each frame is rendered as a separate image generated by the `gemini-3.1-flash-lite-image` model.
+
+    - Images are generated shot-by-shot as a background worker, so each frame appears as it completes.
+    - A **🖼️ Regenerate Storyboards** button allows you to re-run image generation for all shots.
+    - A back button returns to the Shot List workspace.
+  </Tab>
+</Tabs>
+
+## Modal Screens
+
+The following modals are accessible from the sidebar or keyboard shortcuts. Each is a `ModalScreen` that dismisses with a callback updating the app's reactive state:
+
+<Accordion title="Friday Draw Wizard [D]">
+  Enter primary genre (Group 1), secondary genre (Group 2), required character name, character trait/profession, character gender, required prop, and required verbatim dialogue line. Saved to `draw.yaml` in the active workspace.
+</Accordion>
+
+<Accordion title="Team Profile Setup [P]">
+  Manage team name, admin username, location, crew roster (role + member name pairs), cast roster (with full visual profiles: age range, gender, ethnicity, hair, build, and signature visual anchor), and available gear catalog.
+</Accordion>
+
+<Accordion title="Workspace Manager [W]">
+  Initialize or switch between project workspaces. Switching a workspace reloads the active profile and draw from the new workspace root.
+</Accordion>
+
+<Accordion title="Load Drafts [O]">
+  Browse all versioned treatments (`treatment_v*.md`), screenplays (`script_v*.fountain`), and shot lists from the active workspace. Selecting a file loads it as the active document in the corresponding workspace view.
+</Accordion>
+
+<Accordion title="Constraint Library [C]">
+  Full CRUD interface for all four constraint set types: Logistical Constraints, Directorial Visions, Thematic Frameworks, and Idea Seeds. Activate any constraint directly from this screen.
+</Accordion>
+
+<Accordion title="API & Inference Settings [S]">
+  Configure your `GEMINI_API_KEY` and select the active `GEMINI_MODEL` (defaults to `gemini-3.7-flash`). Settings are persisted automatically to a local `.env` file.
+</Accordion>

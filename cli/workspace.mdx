@@ -1,0 +1,120 @@
+---
+title: "48hfp workspace — Project Workspace Commands"
+sidebarTitle: "workspace"
+description: "Initialize, switch, and inspect portable project workspaces, plus a Filmmaker Personality Quiz that seeds constraints by your director archetype."
+---
+
+The `workspace` subcommand group manages self-contained project directories that store all of your constraint sets, draw data, generated outputs, and team profile references in one portable location. Every 48-hour project should live in its own workspace so that constraint configurations, treatment versions, and draw records don't bleed across competitions. When no workspace is explicitly set, 48HFP-Studio falls back to the current working directory.
+
+## `48hfp workspace`
+
+Running `48hfp workspace` without a subcommand is equivalent to `48hfp workspace status` — it displays the currently active workspace path and a summary of configured components.
+
+```bash
+48hfp workspace
+```
+
+---
+
+## `48hfp workspace init`
+
+Initializes a new project workspace at the given path, creates the full directory hierarchy, sets it as the globally active workspace, and seeds a starter set of default constraints so you have something to work with immediately.
+
+```bash
+48hfp workspace init <path>
+
+# Examples
+48hfp workspace init my_film_2025
+48hfp workspace init ~/projects/horror_weekend
+```
+
+<ParamField path="path" type="string" required>
+  Name or directory path for the new project workspace. Relative names are resolved against the current working directory. The directory is created recursively if it does not already exist.
+</ParamField>
+
+The following subdirectory structure is created inside the workspace root:
+
+```
+<workspace>/
+├── constraints/
+│   ├── logistical/
+│   ├── directorial/
+│   ├── thematic/
+│   └── ideas/
+├── projects/
+└── outputs/
+```
+
+<Tip>
+  After running `init`, immediately run `48hfp config setup` to attach your team profile to the workspace, then `48hfp draw wizard` at Friday night kickoff to record your genres, character, prop, and required line.
+</Tip>
+
+---
+
+## `48hfp workspace switch`
+
+Switches the globally active workspace to an existing directory. The target path must already exist on disk — use `init` first if it doesn't.
+
+```bash
+48hfp workspace switch <path>
+
+# Examples
+48hfp workspace switch ~/projects/horror_weekend
+48hfp workspace switch /mnt/usb/weekend_film
+```
+
+<ParamField path="path" type="string" required>
+  Path to an existing project workspace directory. The command exits with a non-zero code and a descriptive error message if the directory is not found.
+</ParamField>
+
+After switching, the command automatically runs `workspace status` so you can confirm the new active context at a glance.
+
+---
+
+## `48hfp workspace status`
+
+Displays a detailed panel of the currently active workspace, including team profile status, Friday Draw readiness, constraint set counts across all four types, and the number of treatment files already generated.
+
+```bash
+48hfp workspace status
+```
+
+No arguments or options. If no workspace is set, the panel explains the fallback behavior and suggests running `init` or `switch`.
+
+The status panel reports:
+
+- **Active Workspace** — absolute path of the active workspace directory
+- **Project Name** — the directory's base name
+- **Global State File** — path to the JSON file tracking the active workspace pointer
+- **Team Profile** — configured/missing, with team name
+- **Friday Draw** — recorded/missing
+- **Constraint Sets** — counts for logistical, directorial, thematic, and idea sets
+- **Generated Treatments** — count of `.md` files in `outputs/`
+
+---
+
+## `48hfp workspace quiz`
+
+Runs the interactive **Filmmaker Personality Quiz** directly in the terminal. Answer 10 multiple-choice questions across creative categories to discover your director archetype, then optionally activate the matched Directorial Vision and Thematic Framework constraints in the active profile.
+
+```bash
+48hfp workspace quiz
+```
+
+No arguments or options.
+
+<Steps>
+  <Step title="Answer 10 questions">
+    Each question presents a category label and a numbered list of options. Enter the number of your chosen answer or press **Enter** to accept the default (`1`).
+  </Step>
+  <Step title="Review your archetype">
+    After the final answer, the quiz engine scores your responses and displays your winning Director Archetype — including their signature title, a defining quote, visual style, and thematic core.
+  </Step>
+  <Step title="Activate constraints (optional)">
+    A confirmation prompt asks whether to activate the archetype's Directorial Vision and Thematic Framework as the active constraint sets in your profile. Confirm with `y` or decline to leave constraints unchanged.
+  </Step>
+</Steps>
+
+<Note>
+  The quiz modifies `active_directorial_vision` and `active_thematic_framework` on the profile object — it does **not** create new constraint set files. The archetype slug must already exist in the workspace's constraint store for generation to include it.
+</Note>

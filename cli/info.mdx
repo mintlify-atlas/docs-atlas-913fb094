@@ -1,0 +1,93 @@
+---
+title: "48hfp info — System Status and State Overview"
+sidebarTitle: "info"
+description: "Print a status panel showing CLI version, active workspace, team profile, all four active constraint slugs, and Friday Draw readiness in one command."
+---
+
+The `info` command gives you an instant audit of every piece of global state that affects AI generation — all in one terminal panel, with no arguments required. It is the quickest way to confirm that your workspace, profile, constraints, and Friday Draw are all configured before pressing the button on `48hfp generate`.
+
+## `48hfp info`
+
+```bash
+48hfp info
+```
+
+No arguments or options.
+
+### What the panel displays
+
+<CardGroup cols={2}>
+  <Card title="CLI Version" icon="tag">
+    The installed `__version__` string of 48HFP-Studio.
+  </Card>
+  <Card title="Active Workspace" icon="folder-open">
+    Absolute path of the active project workspace, or `Unset (Default CWD)` if no workspace has been set with `48hfp workspace init` / `switch`.
+  </Card>
+  <Card title="Global Profile" icon="id-card">
+    Configuration status — team name, admin username, and profile file path if configured; a setup prompt if not. Also shows all four active constraint slugs.
+  </Card>
+  <Card title="Friday Night Draw" icon="dice">
+    Whether draw data has been recorded, and if so, the two selected genres and the required character name. Shows a setup prompt if no draw exists.
+  </Card>
+</CardGroup>
+
+### Active constraints in the panel
+
+When a profile is configured, the panel lists the currently primed active set for each constraint type:
+
+| Type | Profile field |
+|---|---|
+| 🚚 Logistical | `active_logistical_constraint` |
+| 🎬 Directorial | `active_directorial_vision` |
+| 🧠 Thematic | `active_thematic_framework` |
+| 💡 Idea Seed | `active_idea_seed` |
+
+Any unset type shows `None` in yellow. All four should be set before running `48hfp generate` to ensure the richest possible system prompt.
+
+### Example terminal output
+
+```bash
+# ─────────────────────────────────────────────────────────────────
+# 🎬  System Information
+# ─────────────────────────────────────────────────────────────────
+#
+#  Status Overview
+#
+#  Version: 0.4.1
+#  Active Workspace: /home/jane/projects/horror_weekend
+#
+#  Global Profile:
+#  ✔ Configured
+#  Team: Midnight Reel  |  Admin: jane
+#  Profile File: /home/jane/.48hfp_profile.yaml
+#
+#  Primed Active Constraints:
+#  🚚 Logistical:  coffee_shop_night
+#  🎬 Directorial: neo_noir
+#  🧠 Thematic:    identity_crisis
+#  💡 Idea Seed:   midnight_knock
+#
+#  Friday Night Kickoff Draw:
+#  ✔ Recorded
+#  Genres: Horror / Workplace Film  |  Char: Dana
+#
+# ─────────────────────────────────────────────────────────────────
+```
+
+### Reading the status signals
+
+<Accordion title="Profile shows ⚠ Not Configured">
+  No `~/.48hfp_profile.yaml` file was found. Run `48hfp config setup` to complete the onboarding wizard and create the profile before generating.
+</Accordion>
+
+<Accordion title="Active constraint shows None">
+  One or more constraint types have no active set selected. Run `48hfp constraints set-active` with the appropriate flags to prime the missing type(s). The corresponding layer will be absent from the generation prompt.
+</Accordion>
+
+<Accordion title="Friday Draw shows ⚠ Not Recorded">
+  The Friday Night Draw data has not been saved yet. This is expected before the kickoff event. Once genres, character, prop, and required line have been announced, run `48hfp draw wizard` to record them. Generation will fail without draw data.
+</Accordion>
+
+<Accordion title="Active Workspace shows Unset (Default CWD)">
+  No workspace has been initialized or switched to. 48HFP-Studio will read and write files relative to the current working directory. Run `48hfp workspace init <name>` to create a dedicated project workspace and make state isolation explicit.
+</Accordion>

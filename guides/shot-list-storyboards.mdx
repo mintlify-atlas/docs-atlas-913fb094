@@ -1,0 +1,113 @@
+---
+title: "Building Shot Lists and Pre-Vis Storyboards"
+sidebarTitle: "Shot Lists"
+description: "Learn how the Shot List Engine breaks your Fountain screenplay into a StudioBinder camera breakdown, exports to CSV, and generates Gemini Image storyboard panels."
+---
+
+Once you have a screenplay, the Shot List Engine parses every scene and asks Gemini to plan the production as a Director of Photography would — assigning shot sizes, camera movements, setups, and cast to each individual camera position. The results render as a live `DataTable` in the TUI and export as a `.csv` file ready for production day. Optionally, 48HFP-Studio can then call the Gemini Image API to generate a 16:9 monochrome pre-vis storyboard sketch for every shot in the list.
+
+## Prerequisites
+
+A generated screenplay must be active. If you have closed the app since your last session, reload any saved screenplay via **O → Load Drafts**. If no screenplay is loaded, triggering shot list generation will display a warning: *"Please generate or load a screenplay before generating a shot list."*
+
+## Generating the Shot List
+
+**From the TUI Screenplay workspace:** click **🎥 Generate Shot List [3]** in the toolbar, or press `3` to switch to the Shot List workspace and click **🎥 Generate Shot List from Active Screenplay**.
+
+Generation runs as a `@work(thread=True)` background worker. The TUI switches to the Shot List workspace automatically and populates the `DataTable` when the worker completes.
+
+## The Prompt and Structured Output
+
+`PromptBuilder.compile_shotlist_prompt()` assembles a prompt that instructs the model to act as a master Director of Photography, breaking every scene into sequential camera shots. The source Fountain screenplay is embedded verbatim so every scene heading, action line, and dialogue beat is available.
+
+`InferenceEngine.generate_shotlist()` calls the Gemini API with:
+
+```python
+config=types.GenerateContentConfig(
+    response_mime_type="application/json",
+    response_schema=ShotListBase,
+)
+```
+
+This guarantees the response matches the `ShotListBase` Pydantic schema — a structured list of `ShotItem` objects with no freeform text.
+
+## The ShotItem and ShotListBase Models
+
+Every row in the DataTable corresponds to one `ShotItem`:
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `shot_number` | `int` | Sequential shot number starting at 1 |
+| `scene_number` | `str` | Scene heading or number (e.g., `"INT. CLOCK SHOP - NIGHT"`) |
+| `location` | `str` | Physical filming location |
+| `setup` | `str` | Camera setup identifier (e.g., `"Setup A - Counter"`) |
+| `shot_size` | `str` | Framing abbreviation (see table below) |
+| `camera_movement` | `str` | Movement descriptor (e.g., `"Static"`, `"Pan Left"`, `"Dolly In"`, `"Handheld"`) |
+| `cast` | `List[str]` | Character names featured in this shot |
+| `description` | `str` | Visual action, framing, focal point, and narrative beat |
+
+The `ShotListBase` wrapper adds a `title` field (sourced from the active treatment's `title_and_logline.title`) and a `shots` list.
+
+## Shot Size Reference
+
+| Abbreviation | Full Name |
+|---|---|
+| **ECU** | Extreme Close-Up |
+| **CU** | Close-Up |
+| **MCU** | Medium Close-Up |
+| **MS** | Medium Shot |
+| **WS** | Wide Shot |
+| **EWS** | Extreme Wide Shot |
+
+## CSV Export
+
+After generation, `save_shotlist_csv()` exports the shot list using pandas. The CSV is saved to:
+
+```
+assets/shotlist_v01.csv
+```
+
+Columns in the exported file match the `ShotItem` fields: Shot, Scene, Location, Setup, Shot Size, Camera Movement, Cast, Description. Each new generation increments the version number (`v02`, `v03`, etc.) without overwriting existing files.
+
+## Pre-Vis Storyboard Generation
+
+After a shot list is available, click **🖼️ Generate Storyboards** in the Shot List workspace toolbar. The TUI switches to the Storyboards workspace, and images appear as they are generated.
+
+### How the Image Prompt Is Built
+
+For each `ShotItem`, `PromptBuilder.compile_storyboard_prompt()` builds an image prompt that includes:
+
+- Style mandate: 16:9 widescreen, monochrome black-and-white grayscale pencil storyboard, clean line art, high-contrast shading — no photo textures, no color, no 3D render artifacts
+- All `ShotItem` fields: shot number, scene heading, location, setup, shot size, camera movement, cast, and description
+- **Lighting & Contrast Reference** from the active Directorial Vision (`directorial_vision.lighting_color`), if one is loaded in the profile
+
+### The Image Model
+
+`InferenceEngine.generate_storyboard_image()` calls the Gemini API using a dedicated image model:
+
+```python
+model_name = "gemini-3.1-flash-lite-image"
+
+config=types.GenerateContentConfig(
+    response_modalities=["IMAGE"],
+    image_config=types.ImageConfig(aspect_ratio="16:9"),
+)
+```
+
+The raw image bytes are extracted from `response.candidates[0].content.parts[0].inline_data.data` and passed to `save_storyboard_image()`, which writes a `.png` file to the `storyboards/` directory.
+
+### Output File Naming
+
+Each storyboard image is saved as:
+
+```
+storyboards/storyboard_shot_{shot_number}_scene_{scene_number}.png
+```
+
+<Note>
+  Storyboard generation requires a valid `GEMINI_API_KEY` with access to the `gemini-3.1-flash-lite-image` model. Image generation is slower than text generation — a full shot list of 20+ shots may take several minutes. Each shot is generated sequentially in the background worker; the TUI remains responsive throughout.
+</Note>
+
+### Async Background Worker
+
+Storyboard generation uses the same `@work(thread=True)` pattern as treatment and screenplay generation. The worker iterates through all `ShotItem` objects, generates images one at a time, appends each saved path to a list, and posts the final list back to the main thread. The **🖼️ Generate Storyboards** button is disabled with a spinner label while the worker is active.

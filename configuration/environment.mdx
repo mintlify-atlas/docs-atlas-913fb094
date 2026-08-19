@@ -1,0 +1,144 @@
+---
+title: "Environment Variables and Gemini API Configuration"
+sidebarTitle: "Environment"
+description: "Set GEMINI_API_KEY and the optional GEMINI_MODEL override via shell export, .env file, or the TUI Settings menu — loaded automatically by python-dotenv."
+---
+
+48HFP-Studio connects to Google Gemini for all AI generation tasks — film treatments, screenplays, shot lists, and storyboard images. Before any generation command can run, the tool must be able to resolve a valid Gemini API key. This page covers the required and optional environment variables, the three supported methods for setting them, and how the `InferenceEngine` resolves configuration at runtime.
+
+## Environment Variable Reference
+
+| Variable | Required | Default | Description |
+|---|---|---|---|
+| `GEMINI_API_KEY` | **Yes** | — | Your Google Gemini API key, obtained from [Google AI Studio](https://ai.google.dev). Without this, all generation commands fail immediately. |
+| `GEMINI_MODEL` | No | `gemini-3.7-flash` | Override the text/structured-output model used for treatments, screenplays, and shot lists. Does not affect storyboard image generation. |
+
+<Warning>
+  Never commit your `.env` file or any file containing `GEMINI_API_KEY` to source control. Add `.env` to your `.gitignore` immediately after creating it. Exposed API keys can incur unexpected charges on your Google Cloud billing account.
+</Warning>
+
+## Setting Your API Key
+
+Choose any of the three methods below. They can be combined — the resolution order described in the next section determines which value wins.
+
+### Method 1 — Shell Export
+
+Export the variable directly in your terminal session. This is ephemeral and will not persist across terminal restarts:
+
+```bash
+export GEMINI_API_KEY="your_api_key_here"
+export GEMINI_MODEL="gemini-3.7-flash"   # optional override
+```
+
+### Method 2 — `.env` File
+
+Create a `.env` file in your project root (the directory where you run `48hfp` commands). The tool loads it automatically at startup via `python-dotenv`:
+
+```bash
+# .env
+GEMINI_API_KEY=your_api_key_here
+GEMINI_MODEL=gemini-3.7-flash
+```
+
+Add `.env` to your `.gitignore`:
+
+```bash
+echo ".env" >> .gitignore
+```
+
+### Method 3 — TUI Settings Menu
+
+Open the Textual TUI and navigate to the **Settings** screen. Enter your API key in the settings form and save — the TUI writes the value to your `.env` file automatically using `python-dotenv`:
+
+```bash
+48hfp
+```
+
+<Note>
+  `python-dotenv` calls `load_dotenv()` at module import time inside `studio/inference.py`. This means the `.env` file in your project root is loaded automatically before any command executes — you do not need to source it manually.
+</Note>
+
+## How `InferenceEngine` Resolves Configuration
+
+The `InferenceEngine` class in `studio/inference.py` applies a strict resolution order for both the API key and model name each time a generation method is called.
+
+### API Key Resolution
+
+<Steps>
+  <Step title="Explicit argument">
+    If an `api_key` argument is passed directly to a generation method (e.g., `generate_treatment(prompt, api_key="...")`), that value is used unconditionally.
+  </Step>
+  <Step title="GEMINI_API_KEY environment variable">
+    If no explicit argument is provided, the engine reads `os.environ.get("GEMINI_API_KEY")`. This covers both shell-exported values and the `.env` file loaded by `load_dotenv()`.
+  </Step>
+  <Step title="Missing key error">
+    If neither source yields a key, `InferenceEngine` raises `InferenceError` with a descriptive message before any network call is attempted:
+
+    ```
+    Missing GEMINI_API_KEY environment variable.
+    Please set GEMINI_API_KEY in your environment or .env file before running generation.
+    ```
+  </Step>
+</Steps>
+
+### Model Name Resolution
+
+<Steps>
+  <Step title="Explicit model_name argument">
+    If a `model_name` argument is passed directly to a generation method, it is used unconditionally.
+  </Step>
+  <Step title="GEMINI_MODEL environment variable">
+    If no explicit argument is provided, the engine checks `os.environ.get("GEMINI_MODEL")`.
+  </Step>
+  <Step title="DEFAULT_MODEL constant">
+    If neither source is set, the engine falls back to the `DEFAULT_MODEL` constant defined in `InferenceEngine`:
+
+    ```python
+    DEFAULT_MODEL = "gemini-3.7-flash"
+    ```
+  </Step>
+</Steps>
+
+## Storyboard Image Model
+
+The storyboard image generation method (`generate_storyboard_image`) uses a **hardcoded** model name and is not affected by the `GEMINI_MODEL` environment variable:
+
+```
+gemini-3.1-flash-lite-image
+```
+
+This model is locked to ensure compatibility with the `IMAGE` response modality and 16:9 aspect ratio configuration used by the storyboard pipeline. Setting `GEMINI_MODEL` to a different value will not change which model generates storyboard frames.
+
+## Getting a Gemini API Key
+
+<Steps>
+  <Step title="Visit Google AI Studio">
+    Navigate to [https://ai.google.dev](https://ai.google.dev) and sign in with your Google account.
+  </Step>
+  <Step title="Create an API key">
+    Click **Get API key** → **Create API key**. Select or create a Google Cloud project when prompted.
+  </Step>
+  <Step title="Copy and store the key">
+    Copy the generated key immediately and store it in your `.env` file or a secrets manager. Google AI Studio will not display the full key again after you leave the page.
+  </Step>
+</Steps>
+
+<Accordion title="Verifying your API key is loaded">
+  You can confirm the key is resolved without running a full generation by opening a Python REPL in your project directory:
+
+  ```python
+  import os
+  from dotenv import load_dotenv
+
+  load_dotenv()
+  key = os.environ.get("GEMINI_API_KEY")
+  print("Key loaded:" , bool(key))
+  print("Model:", os.environ.get("GEMINI_MODEL", "gemini-3.7-flash (default)"))
+  ```
+
+  If `Key loaded: True` is printed, the `InferenceEngine` will resolve the key successfully.
+</Accordion>
+
+<Accordion title="Transient error retry behavior">
+  `InferenceEngine` automatically retries up to **3 times** with exponential backoff (1s, 2s) on transient API errors, including HTTP 500/502/503/504, `overloaded`, `unavailable`, `resourceexhausted`, and `rate limit` responses. Non-transient errors (e.g., invalid key, bad request) raise `InferenceError` immediately without retrying.
+</Accordion>

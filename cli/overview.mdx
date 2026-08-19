@@ -1,0 +1,84 @@
+---
+title: "48HFP-Studio CLI: Full Command Reference Overview"
+sidebarTitle: "Overview"
+description: "Complete reference for the 48hfp CLI — entry point, global flags, subcommand groups, and top-level commands for AI-powered short film pre-production."
+---
+
+The `48hfp` command is the primary entry point for 48HFP-Studio, registered in `pyproject.toml` as `48hfp = "studio.cli:app"`. It wraps a Typer application that delegates to five subcommand groups — `workspace`, `config`, `draw`, `constraints`, and `constraint` — plus the standalone top-level commands `generate`, `prompt`, and `info`. Every command is designed for terminal-native use during the intense 48-hour festival window.
+
+<Note>
+  Running `48hfp` with no arguments (and no subcommand) launches the full **Textual TUI** (`StudioApp`) — an interactive dashboard for managing your project without memorizing command flags.
+</Note>
+
+## Global flag
+
+<ParamField path="--version" type="boolean" placeholder="-v">
+  Print the installed 48HFP-Studio version string and exit immediately. Short alias: `-v`.
+
+  ```bash
+  48hfp --version
+  # 48HFP-Studio version 0.x.x
+  ```
+</ParamField>
+
+## Full command tree
+
+```bash
+48hfp                        # Launch Textual TUI (default, no subcommand)
+48hfp --version / -v         # Print version and exit
+
+48hfp workspace              # Show active workspace status
+48hfp workspace init <path>  # Initialize a new project workspace
+48hfp workspace switch <path># Switch to an existing workspace
+48hfp workspace status       # Display workspace details and stats
+48hfp workspace quiz         # Run the Filmmaker Personality Quiz
+
+48hfp config                 # Show profile or prompt to run setup
+48hfp config setup           # Interactive team profile onboarding wizard
+48hfp config show            # Display current team profile
+48hfp config path            # Output the profile YAML file path
+
+48hfp draw                   # Show active draw or launch wizard
+48hfp draw wizard            # Interactive Friday Draw kickoff wizard
+48hfp draw setup             # Alias for draw wizard
+48hfp draw show              # Display active draw parameters
+48hfp draw reset             # Delete active draw data
+48hfp draw prompt            # Preview compiled system prompt
+
+48hfp constraints            # List all constraint sets (default)
+48hfp constraint             # Alias for constraints
+48hfp constraints list       # List all sets with active markers
+48hfp constraints create     # Create a new constraint set
+48hfp constraints show <name># Display a specific constraint set
+48hfp constraints edit <name># Edit an existing constraint set
+48hfp constraints delete <name> # Delete a constraint set
+48hfp constraints set-active # Activate one or more constraint sets
+48hfp constraints show-active# Display all currently active sets
+
+48hfp generate               # Generate AI film treatment via Gemini
+48hfp prompt                 # Preview compiled system prompt
+48hfp info                   # Display system status overview
+```
+
+## Subcommand groups
+
+<CardGroup cols={2}>
+  <Card title="workspace" icon="folder-open" href="/cli/workspace">
+    Initialize and switch portable project workspaces, check status, and run the Filmmaker Personality Quiz.
+  </Card>
+  <Card title="config" icon="gear" href="/cli/config">
+    Set up and manage the global team profile — team name, admin, roles, and custom production notes.
+  </Card>
+  <Card title="draw" icon="dice" href="/cli/draw">
+    Capture Friday Night Draw kickoff parameters: genres, required character, prop, and verbatim dialogue line.
+  </Card>
+  <Card title="constraints" icon="sliders" href="/cli/constraints">
+    Full CRUD management of logistical, directorial, thematic, and idea constraint sets with active-state toggling.
+  </Card>
+  <Card title="generate" icon="bolt" href="/cli/generate">
+    Run Gemini AI treatment generation or dry-run prompt preview. Saves a versioned Markdown treatment file.
+  </Card>
+  <Card title="info" icon="circle-info" href="/cli/info">
+    Print a system status panel: CLI version, workspace, profile, active constraints, and Friday Draw readiness.
+  </Card>
+</CardGroup>

@@ -1,0 +1,110 @@
+---
+title: "48hfp config — Team Profile Configuration Commands"
+sidebarTitle: "config"
+description: "Set up and manage the global team profile — team name, admin, location, crew roster by role, and custom notes that are injected into every Gemini prompt."
+---
+
+The `config` subcommand group manages the global team profile that 48HFP-Studio injects into every AI generation prompt. The profile captures your production team's identity — team name, admin handle, shooting location, full crew roster by role, and any custom logistical notes that should always inform the AI's output. The profile is stored as a YAML file and persists between sessions; it is not workspace-specific, so a single profile can serve multiple competition weekends.
+
+## `48hfp config`
+
+Running `48hfp config` without a subcommand checks whether a profile exists. If one is found it renders the full profile table; if not, it warns you and offers to launch the setup wizard interactively.
+
+```bash
+48hfp config
+```
+
+---
+
+## `48hfp config setup`
+
+Launches the interactive team onboarding wizard. It walks through team identity fields, prompts for member names across nine default role categories, optionally adds custom roles, and collects free-form production notes. If a profile already exists, it displays it first and asks for confirmation before overwriting.
+
+```bash
+# Interactive (default)
+48hfp config setup
+
+# Partially pre-filled, still interactive for remaining fields
+48hfp config setup --team-name "Midnight Reel" --admin "jane"
+
+# Fully non-interactive — uses flags and existing profile values for any omitted fields
+48hfp config setup \
+  --team-name "Midnight Reel" \
+  --admin "jane" \
+  --location "Austin, TX" \
+  --custom-details "Canon R5, no drone permit" \
+  --non-interactive
+```
+
+<ParamField query="--team-name" type="string" placeholder="-t">
+  Production team name displayed in generated outputs and the system prompt context. Interactive default: `48HFP Filmmakers`.
+</ParamField>
+
+<ParamField query="--admin" type="string" placeholder="-a">
+  Team admin username — typically the producer or director managing the 48HFP-Studio profile. Interactive default: `Producer`.
+</ParamField>
+
+<ParamField query="--location" type="string" placeholder="-l">
+  Team location in `City, Country` or `City, State` format. Surfaces in the system prompt as a geographic context hint. Interactive default: `Los Angeles, CA`.
+</ParamField>
+
+<ParamField query="--custom-details" type="string" placeholder="-c">
+  Free-form custom team notes — vehicle access, dietary restrictions, available camera gear, permit restrictions, etc. Passed verbatim into the Gemini system prompt.
+</ParamField>
+
+<ParamField query="--non-interactive" type="boolean">
+  Run setup without any prompts. Uses values from flags; falls back to existing profile values for any omitted fields, or hardcoded defaults if no profile exists yet.
+</ParamField>
+
+### Interactive role onboarding
+
+When running interactively, setup prompts for comma-separated member names across each of the nine default role categories:
+
+| Category | Example input |
+|---|---|
+| Producer | `Alice, Bob` |
+| Director | `Carol` |
+| Director of Photography (DP) | `Dave` |
+| Assistant Director (AD) | `Eve` |
+| Sound Operator | `Frank` |
+| Production Designer | `Grace` |
+| Hair & Makeup Artist | `Heidi` |
+| Grip / Gaffer | `Ivan` |
+| Actors / Talent | `Judy, Karl, Leo` |
+
+After the default roles, you are asked whether you want to add custom roles. Each custom role requires a title and a comma-separated member list. Enter a blank title to finish.
+
+<Accordion title="What happens if I already have a profile?">
+  If a profile YAML file is found when running `config setup` interactively, the existing profile is displayed in a formatted table and you are asked: **"Do you want to overwrite this profile?"**
+
+  - Answering **no** cancels setup and preserves the existing profile unchanged.
+  - Answering **yes** proceeds with the wizard, pre-filling prompts with the current values so you only need to change what's different.
+
+  In `--non-interactive` mode the check is skipped and the profile is always overwritten.
+</Accordion>
+
+---
+
+## `48hfp config show`
+
+Renders the current global team profile in a formatted Rich table. Exits with code `1` and an error message if no profile has been configured yet.
+
+```bash
+48hfp config show
+```
+
+No arguments or options.
+
+---
+
+## `48hfp config path`
+
+Outputs the absolute file path of the profile YAML file and whether the file currently exists on disk. Useful for locating the file to back it up or share it with teammates.
+
+```bash
+48hfp config path
+# Profile Path: /home/user/.48hfp_profile.yaml (Exists)
+# Profile Path: /home/user/.48hfp_profile.yaml (Not Found)
+```
+
+No arguments or options.

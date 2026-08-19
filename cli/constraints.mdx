@@ -1,0 +1,214 @@
+---
+title: "48hfp constraints — Constraint Set Management Commands"
+sidebarTitle: "constraints"
+description: "Manage logistical, directorial, thematic, and idea constraint sets — list, create, show, edit, delete, and toggle which sets are active for generation."
+---
+
+The `constraints` subcommand group provides complete lifecycle management for the four types of constraint sets that shape every AI-generated treatment. Logistical constraints define physical shoot reality (locations, characters, available set dressing). Directorial vision sets encode visual style, lighting mood, and audio intent. Thematic frameworks carry the philosophical spine and emotional arc. Idea seeds supply the narrative spark — inciting incident, complications, and resolution direction. Together these four layers form the hierarchical system prompt that instructs Gemini.
+
+<Note>
+  Both `48hfp constraints` and `48hfp constraint` (singular) are valid — they are registered as the same Typer app. Use whichever you prefer.
+</Note>
+
+## `48hfp constraints`
+
+Running `48hfp constraints` (or `48hfp constraint`) without a subcommand is equivalent to `48hfp constraints list` — it displays all available sets across all four types with active-state markers.
+
+```bash
+48hfp constraints
+# or
+48hfp constraint
+```
+
+---
+
+## `48hfp constraints list`
+
+Lists every constraint set in the active workspace across all four categories. Sets that are currently primed as active for generation are marked with a visual indicator. Default constraints are seeded automatically if none exist.
+
+```bash
+48hfp constraints list
+```
+
+No arguments or options. Output is grouped by type: logistical, directorial, thematic, and idea.
+
+---
+
+## `48hfp constraints create`
+
+Creates a new constraint set of the specified type through an interactive wizard or non-interactively via flags. The wizard prompts vary by type, collecting the fields relevant to that category.
+
+```bash
+# Interactive — prompts for type and all fields
+48hfp constraints create
+
+# Pre-fill type, still interactive for remaining fields
+48hfp constraints create --type directorial --name neo_noir
+
+# Non-interactive with all flags
+48hfp constraints create \
+  --type logistical \
+  --name coffee_shop_night \
+  --description "Night shoot at a coffee shop" \
+  --non-interactive
+```
+
+<ParamField query="--type" type="string" placeholder="-t">
+  Constraint set category. Must be one of: `logistical`, `directorial`, `thematic`, or `idea`. Defaults to `logistical` in non-interactive mode if omitted.
+</ParamField>
+
+<ParamField query="--name" type="string" placeholder="-n">
+  Unique slug identifier for the set (e.g. `interior_indie`, `neo_noir_thriller`). Spaces are converted to underscores and the value is lowercased automatically.
+</ParamField>
+
+<ParamField query="--description" type="string" placeholder="-d">
+  Short summary describing the constraint set's purpose or scenario.
+</ParamField>
+
+<ParamField query="--non-interactive" type="boolean">
+  Create the set without prompts. Uses provided flags; applies built-in default values for any field not specified.
+</ParamField>
+
+### Interactive fields by type
+
+<Accordion title="Logistical — physical shoot reality">
+  - **Filming Locations** — comma-separated list (e.g. `Interior, Coffee Shop, Night`)
+  - **Sub-Locations** — more granular areas within the main locations (e.g. `Counter, Back Seating, Patio`)
+  - **Location Details** — layout notes, lighting availability, spatial restrictions, noise levels
+  - **Additional Characters** — optional extra cast members with traits, wardrobe, and acting notes
+  - **Available Set Dressing** — props, wardrobe items, dialogue hooks, or running gags available on set
+</Accordion>
+
+<Accordion title="Directorial vision — visual and audio style">
+  - **Visual Economy & Camera Movement** — shot design philosophy, pacing, handheld vs. locked off, etc.
+  - **Lighting Mood & Color Palette** — contrast style, color temperature, post-production grading intent
+  - **Audio Landscape & Music Intent** — scoring genre, sound design motifs, diegetic vs. non-diegetic balance
+</Accordion>
+
+<Accordion title="Thematic framework — philosophy and emotional arc">
+  - **Core Philosophy & Subtext** — the thematic spine and directorial motivation beneath the story
+  - **Emotional Arc & Climax Dynamics** — character trajectory, tone shifts, and how the climax lands
+  - **World Rules & Internal Logic** — atmospheric constraints and the narrative laws the story obeys
+</Accordion>
+
+<Accordion title="Idea seed — narrative structure">
+  - **Inciting Incident / Initial Spark** — the disruption or setup that kicks the story into motion
+  - **Complications & Midpoint Twists** — obstacles, escalating stakes, and mid-story friction points
+  - **Ending Targets & Resolution Notes** — resolution direction, twist ending, or final emotional note
+</Accordion>
+
+---
+
+## `48hfp constraints show`
+
+Displays a detailed view of a specific constraint set by its slug name. If a `--type` hint is provided, only that category is searched; otherwise all four types are checked.
+
+```bash
+48hfp constraints show coffee_shop_night
+48hfp constraints show neo_noir --type directorial
+```
+
+<ParamField path="name" type="string" required>
+  Slug name of the constraint set to display.
+</ParamField>
+
+<ParamField query="--type" type="string" placeholder="-t">
+  Optional type hint (`logistical`, `directorial`, `thematic`, or `idea`) to narrow the search when the same name exists across multiple types.
+</ParamField>
+
+---
+
+## `48hfp constraints edit`
+
+Interactively edit the fields of an existing constraint set. Each editable field is presented as a prompt pre-filled with the current value — press **Enter** to keep it or type a new value to update it.
+
+```bash
+48hfp constraints edit coffee_shop_night
+48hfp constraints edit neo_noir --type directorial
+```
+
+<ParamField path="name" type="string" required>
+  Slug name of the constraint set to edit.
+</ParamField>
+
+<ParamField query="--type" type="string" placeholder="-t">
+  Optional type hint to disambiguate when multiple types share the same name.
+</ParamField>
+
+---
+
+## `48hfp constraints delete`
+
+Deletes a constraint set by slug name. If the deleted set was the currently active constraint for its type, the active reference in the profile is automatically cleared to `None`.
+
+```bash
+# With confirmation prompt
+48hfp constraints delete coffee_shop_night
+
+# Skip confirmation
+48hfp constraints delete neo_noir --type directorial --force
+```
+
+<ParamField path="name" type="string" required>
+  Slug name of the constraint set to delete.
+</ParamField>
+
+<ParamField query="--type" type="string" placeholder="-t">
+  Optional type hint to narrow the search to a specific category.
+</ParamField>
+
+<ParamField query="--force" type="boolean" placeholder="-f">
+  Force deletion without a confirmation prompt.
+</ParamField>
+
+<Warning>
+  Deleting an active constraint set automatically unsets it from the profile. You will need to run `48hfp constraints set-active` to prime a different set before the next generation run.
+</Warning>
+
+---
+
+## `48hfp constraints set-active`
+
+Activates one or more constraint sets simultaneously by updating the profile's active pointers. All four type flags can be used in a single invocation. At least one flag must be provided.
+
+```bash
+# Activate a single type
+48hfp constraints set-active --logistical coffee_shop_night
+
+# Activate multiple types at once
+48hfp constraints set-active \
+  --logistical coffee_shop_night \
+  --directorial neo_noir \
+  --thematic identity_crisis \
+  --idea midnight_knock
+```
+
+<ParamField query="--logistical" type="string" placeholder="-l">
+  Slug name of the logistical constraint set to make active.
+</ParamField>
+
+<ParamField query="--directorial" type="string" placeholder="-d">
+  Slug name of the directorial vision set to make active.
+</ParamField>
+
+<ParamField query="--thematic" type="string" placeholder="-t">
+  Slug name of the thematic framework set to make active.
+</ParamField>
+
+<ParamField query="--idea" type="string" placeholder="-i">
+  Slug name of the idea seed set to make active.
+</ParamField>
+
+After updating, the command automatically calls `show-active` to display the new active state.
+
+---
+
+## `48hfp constraints show-active`
+
+Displays the full detail panels for all four currently primed constraint sets. Sets that have not been activated show a "None selected" indicator.
+
+```bash
+48hfp constraints show-active
+```
+
+No arguments or options. Runs `constraints list` seeding first to ensure defaults exist, then renders each active set's detailed view in sequence.

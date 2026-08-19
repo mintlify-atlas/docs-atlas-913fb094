@@ -1,0 +1,134 @@
+---
+title: "The Friday Night Draw: Capturing Your Festival Requirements"
+sidebarTitle: "Friday Draw"
+description: "The Friday Draw records 7 required festival elements — genres, character, prop, verbatim line — locking every AI generation to official competition rules."
+---
+
+At the start of every 48-hour film competition, teams gather for the **Friday Night Draw**: a kickoff event where a festival organiser reveals the required elements every film must include. 48HFP-Studio models this moment as the `FridayDraw` object — a seven-field Pydantic record you populate immediately after the draw and save to `draw.yaml` in your active workspace. From that point forward, every AI generation request reads the draw automatically; the `PromptBuilder` injects the draw data into Section 7 of the system prompt and re-enforces all four of its immutable rules in Section 8 at the very bottom of context.
+
+## The `FridayDraw` Model
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `genre_1` | `str` | — | Primary genre selected from Group 1 |
+| `genre_2` | `str` | — | Secondary genre selected from Group 2 |
+| `character_name` | `str` | — | Required character name |
+| `character_trait` | `str` | — | Required character trait or profession |
+| `character_gender` | `str` | `"Any / Unspecified"` | Required character gender |
+| `required_prop` | `str` | — | Required physical prop description |
+| `required_line` | `str` | — | Required verbatim line of dialogue |
+
+All seven fields are required at instantiation. Empty strings trigger fallback logic (see below).
+
+## Official Genre Pools
+
+The draw wizard validates `genre_1` and `genre_2` case-insensitively against the official pools. If you type `"horror"` it is normalised to `"Horror"`. Custom strings for non-standard festivals are also accepted as long as the value is non-empty.
+
+**Group 1 — Primary Genre:**
+
+```text
+Action / Adventure    Comedy            Dark Comedy
+Drama                 Fantasy           Film de Femme
+Film Noir             Fish Out of Water  Horror
+Mockumentary          Musical           Road Movie
+Romance               Sci Fi            Thriller / Suspense
+```
+
+**Group 2 — Secondary Genre:**
+
+```text
+Buddy Film            Family Film        Food Film
+Heist                 Inspirational Film Misunderstanding
+Moral Dilemma         Revenge            Romantic Comedy
+Silent Film           Single Room Movie  Sports Film / Game Film
+Utopian or Dystopian  Vacation / Holiday Film   Workplace Film
+```
+
+## Genre Pool Quick Reference
+
+<CardGroup cols={2}>
+  <Card title="Group 1 — Primary Genre" icon="film">
+    Action / Adventure · Comedy · Dark Comedy · Drama · Fantasy · Film de Femme · Film Noir · Fish Out of Water · Horror · Mockumentary · Musical · Road Movie · Romance · Sci Fi · Thriller / Suspense
+  </Card>
+  <Card title="Group 2 — Secondary Genre" icon="clapperboard">
+    Buddy Film · Family Film · Food Film · Heist · Inspirational Film · Misunderstanding · Moral Dilemma · Revenge · Romantic Comedy · Silent Film · Single Room Movie · Sports Film / Game Film · Utopian or Dystopian · Vacation / Holiday Film · Workplace Film
+  </Card>
+</CardGroup>
+
+## Fallback Logic for Blank Fields
+
+If any field is left blank when the draw wizard is submitted, `create_default_draw()` auto-fills it with a random value from the built-in fallback pools:
+
+- **Genres** — random entry from `GENRES_GROUP_1` / `GENRES_GROUP_2`
+- **Character name** — random dual-gender entry from `FALLBACK_NAMES` (e.g. `"Sam / Samantha"`)
+- **Character trait** — random profession from `FALLBACK_TRAITS` (e.g. `"Night Watchman"`, `"Podcast Host"`)
+- **Required prop** — random item from `FALLBACK_PROPS` (e.g. `"Deck of cards"`, `"USB thumb drive"`)
+- **Required line** — random line from `FALLBACK_LINES` (e.g. `"Don't tell anyone."`)
+
+This lets you run a full dry-run generation before the actual draw happens on Friday night.
+
+<Warning>
+  The required verbatim line must be entered **exactly as spoken** at the draw — surrounding quotation marks are automatically stripped by the validator, but every other word, contraction, and punctuation mark must match. The AI is instructed that the line may be split between two actors sequentially with no extra words injected in between, but it cannot be paraphrased, reordered, or abbreviated.
+</Warning>
+
+## Entering Draw Data
+
+### Interactive Wizard
+
+Run the interactive draw wizard and fill in each field at the prompt:
+
+```bash
+48hfp draw wizard
+```
+
+### Non-Interactive Mode
+
+Pass all fields as CLI flags for scripting or rapid entry:
+
+```bash
+48hfp draw wizard --non-interactive \
+  --genre1 "Film Noir" \
+  --genre2 "Single Room Movie" \
+  --character-name "Jordan" \
+  --character-trait "Locksmith" \
+  --character-gender "Any / Unspecified" \
+  --prop "Wristwatch" \
+  --line "Don't tell anyone."
+```
+
+The draw is saved to `draw.yaml` in the active workspace.
+
+## How the Draw Is Stored
+
+After a successful wizard run, the draw is persisted as a plain YAML file:
+
+```yaml
+# draw.yaml
+genre_1: Film Noir
+genre_2: Single Room Movie
+character_name: Jordan
+character_trait: Locksmith
+character_gender: Any / Unspecified
+required_prop: Wristwatch
+required_line: Don't tell anyone.
+created_at: "2025-07-18T21:30:00.000000"
+```
+
+## How the Draw Feeds AI Generation
+
+The `PromptBuilder` reads `draw.yaml` at compile time and injects the data in two dedicated sections of the system prompt:
+
+<Steps>
+  <Step title="Section 7 — Friday Night Draw Kickoff Input">
+    The seven fields appear verbatim as labelled parameters so the AI understands what was actually drawn at the festival.
+  </Step>
+  <Step title="Section 8 — Immutable Festival Rules (Recency Effect)">
+    The same prop, line, and character values are re-stated as four hard enforcement rules anchored at the **absolute bottom** of the context window, maximising LLM compliance via the Recency Effect.
+  </Step>
+</Steps>
+
+<Note>
+  The draw object is also used by `compile_screenplay_prompt()`, `compile_shotlist_prompt()`, and `compile_revision_prompt()` — every stage of the pipeline reads it, so entering the draw correctly once is sufficient for the entire production workflow.
+</Note>
+
+For the full command reference, see [CLI → Draw](/cli/draw).

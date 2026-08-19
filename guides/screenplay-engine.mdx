@@ -1,0 +1,121 @@
+---
+title: "Adapting Your Treatment into a Fountain Screenplay"
+sidebarTitle: "Screenplay Engine"
+description: "Follow the treatment-to-screenplay pipeline, understand the Fountain syntax rules enforced by the prompt compiler, and navigate the paginated TUI viewer."
+---
+
+The Screenplay Engine takes your generated (and optionally revised) film treatment and adapts it into a production-ready `.fountain` screenplay. The entire treatment JSON payload is injected into the prompt so the LLM has full access to character visual profiles, scene headings, action summaries, dialogue snippets, and festival compliance requirements when writing every line of the script.
+
+## Prerequisites
+
+A generated treatment must be active in the Output Pane before generating a screenplay. If you have closed the app since your last session, reload any saved treatment via **O → Load Drafts** — selecting a treatment file makes it the active document.
+
+<Warning>
+  Pressing the screenplay generation button before a treatment is loaded will display a warning notification: *"Please generate or load a treatment before generating a screenplay."* No API call is made.
+</Warning>
+
+## Two Ways to Generate
+
+**From the TUI Treatment workspace:** Click the **🎬 Generate Screenplay [S]** button in the Revision Pane (visible once a treatment is active), or press the number `2` to switch to the Screenplay workspace and click **🎬 Generate Screenplay from Active Treatment** in the empty-state panel.
+
+**Keyboard shortcut:** while in any workspace, the `G` key generates a treatment and the Revision Pane's screenplay button invokes `action_generate_screenplay()` directly. Generation runs as a `@work(thread=True)` background worker — the TUI switches to the Screenplay view automatically and displays a `LoadingIndicator` while inference is in progress.
+
+## How the Prompt Is Built
+
+`PromptBuilder.compile_screenplay_prompt()` assembles the following sections:
+
+1. **Screenplay Generation Directive** — persona, objective, and target length (approximately 4–6 pages for a 4–7 minute short)
+2. **Global Team State** — team name, location, crew, and cast roster from the active profile
+3. **Source Film Treatment (JSON Payload)** — the full `TreatmentOutput` serialized as indented JSON, including all characters, scene beats, dialogue snippets, and the compliance checklist
+4. **Additional Filmmaker Directives** — only included if the text area was non-empty at generation time
+5. **Fountain Formatting Directives & Strict Output Rules** — explicit Fountain syntax constraints (see below)
+6. **Friday Night Draw** — required genres, character, prop, and verbatim line
+7. **Immutable Festival Rules** — placed at the absolute bottom for the Recency Effect
+
+Unlike treatment generation, the screenplay is returned as **free-text output** (no `response_mime_type="application/json"` schema), because Fountain is a plain-text format that cannot be constrained to a JSON schema.
+
+## Fountain Syntax Rules Enforced by the Prompt
+
+The prompt instructs the model to follow these standard Fountain markup conventions:
+
+| Element | Rule |
+|---------|------|
+| **Scene Headings** | Must begin with `INT.`, `EXT.`, `EST.`, `INT./EXT.`, or `EXT./INT.` in ALL CAPS |
+| **Character Names** | ALL CAPS on a single line immediately preceding dialogue |
+| **Parentheticals** | Enclosed in `(parentheses)` on a line directly below the character name |
+| **Dialogue** | Appears directly below the character name or parenthetical |
+| **Action / Blocking** | Standard sentence case describing character actions, camera, and props |
+| **Transitions** | ALL CAPS ending with `TO:` (e.g., `CUT TO:`, `DISSOLVE TO:`) |
+
+The prompt also mandates:
+
+- Output **only** pure raw `.fountain` text — no markdown code fences
+- Do **not** write Title, Author, or Draft date headers (the app prepends these automatically)
+- Begin the response directly with the first scene heading
+- No introductory text, commentary, or trailing notes
+
+## Output Cleaning and Metadata Injection
+
+`clean_fountain_text()` strips any accidental markdown code fence wrappers (` ```fountain ` or ` ``` `) the model may have added despite the instruction. After cleaning, `save_screenplay_output()` automatically prepends a standard Fountain metadata block:
+
+```fountain
+Title: Your Film Title
+Author: Your Team Name
+Draft date: 2025-01-01
+```
+
+The team name is sourced from the active profile (`profile.team_name`). If no profile is loaded, it defaults to `"48HFP Production Team"`. The LLM never writes the title page — only the scene content.
+
+## A Minimal Fountain Scene Example
+
+```fountain
+INT. CLOCK SHOP - NIGHT
+
+MAYA enters through the back door, clutching a RED UMBRELLA. Water drips from
+its canopy onto the hardwood floor.
+
+                    MARCUS
+          (surprised)
+     We have to move fast.
+
+Maya snaps the umbrella shut and drops it on the counter between them.
+
+                    MAYA
+     I know. I've been running since
+     the ferry.
+
+Marcus turns to the security monitor. The timestamp reads 11:58 PM.
+
+CUT TO:
+```
+
+<Tip>
+  Use the **Additional Filmmaker Directives** text area in the Recipe Pane (visible in the Treatment workspace) before clicking the screenplay button. Any text entered there is injected into the screenplay prompt as a dedicated section. This is the right place for notes like `"Keep the clock shop scene under 90 seconds"` or `"Marcus should not speak in the first act"`.
+</Tip>
+
+## Safe-Write Versioning
+
+Screenplays are saved with the same zero-padded non-overwrite versioning system as treatments. `get_next_screenplay_version_number()` scans for existing `script_v*.fountain` files in the project directory and increments to the next available slot:
+
+```
+projects/Your_Film_Title/
+├── script_v01.fountain
+├── script_v02.fountain   ← next run saves here
+└── ...
+```
+
+## The Paginated TUI Viewer
+
+Once generated, the TUI automatically switches to the Screenplay workspace. The viewer renders the script inside a portrait-paper container (`PAGE_WIDTH = 68`, `LINES_PER_PAGE = 52`):
+
+- Long lines are word-wrapped to fit the page width
+- Explicit Fountain page breaks (`===`) force a new page
+- The `highlight_fountain_lines()` function applies Rich `Text` styles per element type:
+  - Scene headings → `bold cyan`
+  - Character names → `bold yellow`
+  - Parentheticals → `italic magenta`
+  - Dialogue → `bold green`
+  - Transitions → `bold white`
+  - Section markers (`#`) → `bold yellow`
+- The **◀ Page Up** and **Page Down ▶** toolbar buttons navigate pages; the **Page X of Y** indicator updates live
+- Page Up is disabled on page 1; Page Down is disabled on the last page

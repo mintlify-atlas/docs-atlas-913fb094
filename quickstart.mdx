@@ -1,47 +1,150 @@
 ---
-title: "Quickstart"
-description: "Begin with a guide on the fastest path to a successful outcome"
+title: "Get Started with 48HFP-Studio in 5 Minutes"
+sidebarTitle: "Quickstart"
+description: "Walk through the end-to-end 48HFP-Studio workflow: initialize a workspace, configure your team, record the Friday Draw, and generate your first AI-powered treatment."
 ---
 
-Describe how someone begins using your product. What is the first thing they need to do? Are there any prerequisites?
-
-A quickstart should take someone from zero to using your product. They'll get a quick win and a sense of what they can accomplish.
-
-## Prerequisites
-
-Before you begin, you must have:
-
-- Requirement one (for example, Node.js 18+, a free account, an API key)
-- Requirement two (for example, a compatible device, a compatible browser, a compatible operating system)
-
-## Get started
+This guide takes you from a fresh installation to a fully generated, festival-compliant film treatment in five steps. Each step maps to a real moment in the 48 Hour Film Project competition timeline — from setting up your project directory before kickoff all the way to pressing `G` in the TUI to invoke Gemini. Follow the steps in order the first time; once you have the rhythm down, the whole sequence takes under five minutes.
 
 <Steps>
-  <Step title="Install">
-    Describe how to install your product or sign up.
+  <Step title="Initialize a Workspace">
+    Create a new portable project workspace for your film. The `workspace init` command builds a named directory with all required subdirectories pre-created:
 
     ```bash
-    npm install your-package
+    48hfp workspace init my-film
     ```
+
+    This command creates the following structure:
+
+    ```text
+    my-film/
+    ├── profile.yaml         # Your team's cast, crew, and gear roster
+    ├── draw.yaml            # The required festival elements from kickoff
+    ├── constraints/         # Saved YAML files for locations and creative direction
+    ├── outputs/             # Versioned Markdown film treatments (v01.md, v02.md, …)
+    ├── screenplays/         # Versioned .fountain screenplays
+    ├── assets/              # Exported .csv shot lists
+    └── storyboards/         # Generated .png pre-vis storyboard frames
+    ```
+
+    After initialization, the workspace path is registered in `~/.48hfp/global_state.yaml` and becomes the active workspace for all subsequent commands and TUI sessions. You can confirm the active workspace at any time with `48hfp info`.
   </Step>
-  <Step title="Configure">
-    Describe any setup or configuration needed before first use.
+
+  <Step title="Configure Your Team">
+    Run the interactive team onboarding wizard to populate your project profile. This records everything the AI needs to know about your production logistics:
 
     ```bash
-    your-cli init
+    48hfp config setup
     ```
+
+    The wizard prompts you for:
+    - **Team name** and admin username
+    - **Crew roster** — key roles and the people filling them
+    - **Cast details** — actor names available for the shoot
+    - **Production location** and available gear
+
+    The completed profile is saved as `profile.yaml` inside your active workspace. You can re-run `48hfp config setup` at any time to update it, or edit the profile interactively via `[P] Team Profile` in the TUI.
   </Step>
-  <Step title="Run it">
-    Show the first thing a user does to see it working.
+
+  <Step title="Record the Friday Night Draw">
+    As soon as your team receives the festival requirements at kickoff, run the Friday Draw wizard to capture them precisely:
 
     ```bash
-    your-cli start
+    48hfp draw wizard
     ```
+
+    The wizard records:
+
+    | Field | Description |
+    |---|---|
+    | `genre_1` | Primary genre assigned to your group (Group 1) |
+    | `genre_2` | Secondary genre assigned to your group (Group 2) |
+    | `character_name` | Required character's name |
+    | `character_trait` | Required character's defining trait |
+    | `character_gender` | Required character's gender |
+    | `required_prop` | The prop that must appear in your film |
+    | `required_line` | The verbatim dialogue line that must be spoken |
+
+    The draw is saved as `draw.yaml` in your active workspace and is immediately reflected in the TUI's Prompt Recipe Summary and Festival Compliance Checklist.
+
+    <Note>
+      The Festival Compliance Checklist is automatically verified on every generation run. 48HFP-Studio checks that the verbatim dialogue line, required prop, required character name and trait, and the 4–7 minute runtime pacing target are all satisfied before saving the output file. The result is shown as a four-item checklist in both the TUI notification and the CLI output panel.
+    </Note>
+  </Step>
+
+  <Step title="Launch the TUI">
+    With your workspace, profile, and draw all configured, launch the full Textual dashboard:
+
+    ```bash
+    48hfp
+    ```
+
+    The TUI opens a three-zone layout: a persistent Header HUD showing your active workspace and team name, a left navigation sidebar, and the main workspace area. On first open, the workspace area shows the Treatment view with the Prompt Recipe Summary (left pane) pre-populated from your profile and draw data.
+
+    **Navigation keyboard shortcuts:**
+
+    | Key | Action |
+    |---|---|
+    | `1` | Switch to Treatment view |
+    | `2` | Switch to Screenplay view |
+    | `3` | Switch to Shot List view |
+    | `4` | Switch to Storyboards view |
+    | `G` | Generate Treatment |
+    | `P` | Open Team Profile setup |
+    | `W` | Open Workspace Manager |
+    | `D` | Open Friday Draw wizard |
+    | `S` | Open API Settings |
+    | `O` | Load saved drafts |
+    | `Q` | Quit |
+
+    All sidebar actions are also accessible by clicking the corresponding buttons in the left navigation panel.
+  </Step>
+
+  <Step title="Generate Your First Treatment">
+    With all constraints loaded, press `G` in the TUI (or run the CLI command below) to invoke the Gemini inference engine and generate your structured film treatment:
+
+    <Tabs>
+      <Tab title="TUI">
+        Press `G` on your keyboard, or click the **⚡ Generate Treatment [G]** button at the bottom of the Prompt Recipe pane. The output pane switches to a loading indicator while the AI generates the treatment, then renders the full Markdown result with the Festival Compliance Checklist embedded at the end.
+      </Tab>
+      <Tab title="CLI">
+        ```bash
+        48hfp generate
+        ```
+
+        The CLI streams a status spinner while the treatment is generated, then prints a summary panel showing the film title, genre blend, logline, and the four-item compliance checklist. The treatment is saved automatically to `outputs/v01.md` (or the next available version number) inside your active workspace.
+      </Tab>
+    </Tabs>
+
+    <Tip>
+      Before your first live generation run, use the `--dry-run` flag to preview the fully compiled hierarchical system prompt without spending any API credits:
+
+      ```bash
+      48hfp generate --dry-run
+      ```
+
+      This compiles and displays the complete prompt — including all constraint sets, draw data, and team profile — so you can verify everything looks correct before invoking the Gemini API. The dry run exits cleanly with a confirmation message and no API call is made.
+    </Tip>
+
+    Each subsequent `48hfp generate` call produces a new versioned file (`v02.md`, `v03.md`, …) without overwriting any previous draft. Use `[O] Load Drafts` in the TUI to browse and reload any previously saved treatment, screenplay, or shot list.
   </Step>
 </Steps>
 
-<Tip>
-  Give people a way to get help. This could be a link to a support page, a chat with a customer support agent, or a forum for your product.
+## What Comes Next
 
-  Example: Need help? Reach out to us at [support@yourcompany.com](mailto:support@yourcompany.com).
-</Tip>
+Once you have a treatment you're happy with, the rest of the pipeline flows naturally inside the TUI:
+
+<CardGroup cols={2}>
+  <Card title="Generate Screenplay" icon="file-pen">
+    Press `2` to switch to the Screenplay view, then click **🎬 Generate Screenplay [S]** in the revision pane. The treatment is adapted into a `.fountain` script automatically.
+  </Card>
+  <Card title="Build Your Shot List" icon="list-check">
+    Press `3` to open the Shot List view, then generate a StudioBinder-formatted breakdown from the active screenplay. Exported as `.csv` via pandas.
+  </Card>
+  <Card title="Create Storyboards" icon="images">
+    Press `4` to open Storyboards view, then generate 16:9 monochrome pre-vis sketches for every shot using the `gemini-3.1-flash-lite-image` model.
+  </Card>
+  <Card title="Revise Your Treatment" icon="rotate">
+    In the Treatment view, enter director notes in the revision field and click **🔄 Submit Revision** to iterate on the active treatment without starting from scratch.
+  </Card>
+</CardGroup>

@@ -1,0 +1,114 @@
+---
+title: "Safe-Write Versioning for Treatments, Screenplays, and Shot Lists"
+sidebarTitle: "Versioning"
+description: "Understand the zero-padded non-overwrite versioning system that protects every generated draft, and learn how to browse and reload previous versions in the TUI."
+---
+
+In a 48-hour film competition, every draft of your treatment or screenplay has potential value. A revision that takes the story in the wrong direction should never cost you the previous draft. 48HFP-Studio enforces a **Safe-Write versioning system** across all generated outputs: every file is written to a new version slot, and existing files are never overwritten or deleted.
+
+## Version Format
+
+All versioned files use a zero-padded two-digit suffix:
+
+```
+v01  →  v02  →  v03  →  ...  →  v09  →  v10  →  v11  →  ...
+```
+
+The version number is derived at save time by scanning the output directory for existing files, finding the highest existing version number, and incrementing by one. If no files exist, the first file is always `v01`.
+
+<Tip>
+  Running `48hfp generate` multiple times always creates a new `treatment_v0N.md` file in your project directory. Your previous drafts are never touched. You can freely experiment with different constraint combinations or revision notes without any risk of losing earlier work.
+</Tip>
+
+## Output Directory Structure
+
+When you initialize a workspace, 48HFP-Studio builds the following directory structure:
+
+```text
+your_workspace/
+├── profile.yaml               # Active team profile (cast, crew, gear)
+├── draw.yaml                  # Friday Draw parameters
+├── constraints/               # YAML constraint sets
+│   ├── directorial/           # Directorial Vision YAMLs
+│   ├── thematic/              # Thematic Framework YAMLs
+│   ├── logistical/            # Logistical Constraint YAMLs
+│   └── seeds/                 # Idea Seed YAMLs
+├── projects/
+│   └── Your_Film_Title/       # One folder per film title (auto-created)
+│       ├── treatment_v01.md
+│       ├── treatment_v02.md
+│       ├── treatment_v03.md
+│       ├── script_v01.fountain
+│       ├── script_v02.fountain
+│       └── assets/
+│           └── shotlist_v01.csv
+└── storyboards/
+    ├── storyboard_shot_1_scene_1.png
+    ├── storyboard_shot_2_scene_1.png
+    └── ...
+```
+
+Each file type lives in a predictable location within the project folder for its film title.
+
+## File Locations by Output Type
+
+| Output Type | Path Pattern |
+|-------------|--------------|
+| Film treatments | `projects/<Title>/treatment_v01.md`, `treatment_v02.md`, … |
+| Screenplays | `projects/<Title>/script_v01.fountain`, `script_v02.fountain`, … |
+| Shot lists | `assets/shotlist_v01.csv`, `shotlist_v02.csv`, … |
+| Storyboard images | `storyboards/storyboard_shot_{N}_scene_{M}.png` |
+
+## How Versioning Works Under the Hood
+
+### Treatments
+
+`get_next_version_number(outputs_dir)` in `treatment_store.py` scans for `treatment_v*.md` files using two patterns:
+
+- **Encapsulated format:** `treatment_v01.md` (current default)
+- **Legacy format:** `treatment_v01_<title>_<constraints>_<timestamp>.md`
+
+Both patterns are recognized so old workspaces remain compatible. The function parses the numeric portion of the version string, collects all found version numbers, returns `max(versions) + 1`, and defaults to `1` if the directory is empty or does not exist.
+
+A `while True` loop then confirms the candidate filename does not already exist (guarding against edge cases like concurrent writes) before writing.
+
+### Screenplays
+
+`get_next_screenplay_version_number(screenplays_dir)` in `screenplay_store.py` applies the same logic to `script_v*.fountain` files, supporting both encapsulated (`script_v01.fountain`) and legacy (`script_v01_<title>_<timestamp>.fountain`) formats.
+
+### Shot Lists
+
+`save_shotlist_csv()` in `asset_store.py` follows the same zero-padded scan-and-increment pattern for `shotlist_v*.csv` files in the `assets/` directory.
+
+## Loading Previous Drafts
+
+Press `O` in the TUI (or click **📂 Load Saved Drafts [O]** in the sidebar) to open the `LoadDraftsScreen` browser. The browser scans the active workspace for:
+
+- All `treatment_v*.md` files (sorted newest first by modification time)
+- All `script_v*.fountain` files (sorted newest first)
+- All `shotlist_v*.csv` files
+
+Select any file and confirm to load it as the active document. The TUI then:
+
+- For a **treatment**: displays it in the Output Pane (Treatment workspace) and enables the Revision Pane
+- For a **screenplay**: displays it in the Screenplay workspace's paginated viewer
+- For a **shot list**: populates the Shot List workspace DataTable
+
+A toast notification confirms which file was loaded and from what path.
+
+## Why Never Overwrite
+
+<CardGroup cols={2}>
+  <Card title="Roll Back Safely" icon="rotate-left">
+    If a revision shifts the treatment's tone or loses a key plot point, you can reload the previous version in seconds without any version-control tooling.
+  </Card>
+  <Card title="Audit Trail" icon="list-check">
+    Every iteration of your treatment, screenplay, and shot list is preserved on disk. You have a complete record of the creative evolution of your film through the competition.
+  </Card>
+  <Card title="Multiple Constraint Experiments" icon="flask">
+    Run generation three times with three different active Directorial Visions. You get three versioned treatments to compare side by side, with no risk of confusion about which is which.
+  </Card>
+  <Card title="Competition Compliance" icon="shield-check">
+    In a 48-hour project, you may need to demonstrate your creative timeline. Versioned outputs with timestamps provide a natural production log.
+  </Card>
+</CardGroup>

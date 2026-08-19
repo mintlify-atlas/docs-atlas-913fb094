@@ -1,0 +1,110 @@
+---
+title: "The Prompt Engine: How 48HFP-Studio Builds AI Context"
+sidebarTitle: "Prompt Engine"
+description: "PromptBuilder compiles team profile, constraint sets, and the Friday Draw into a 10-section hierarchical system prompt exploiting the LLM Recency Effect."
+---
+
+Every time you run `48hfp generate`, 48HFP-Studio does not simply forward your Friday Draw to Gemini and hope for the best. The `PromptBuilder` class in `studio/utils/prompt_builder.py` assembles a deterministic, hierarchically structured system prompt from five independent data sources — team profile, directorial vision, thematic framework, idea seed, logistical constraints, and the Friday Draw — and enforces festival compliance by exploiting a fundamental property of large language models called the **Recency Effect**.
+
+## The Recency Effect
+
+LLMs weight tokens near the **end** of their context window more heavily when generating a response. 48HFP-Studio exploits this by placing the four immutable festival compliance rules — runtime pacing, verbatim dialogue, required prop, and required character linkage — at the **absolute bottom** of every compiled system prompt, in Section 8. No matter how many creative directives precede them, these rules are the last thing the model reads before it begins generating, making them the hardest constraints to accidentally violate.
+
+## 10-Section Prompt Hierarchy
+
+`compile_system_prompt()` assembles and joins the following sections in strict order:
+
+<Steps>
+  <Step title="1 — System Persona Directive">
+    Establishes the AI's identity as an expert award-winning film producer and master screenwriter specialising in high-concept 48HFP short films. Sets the core objective: generate a comprehensive, creative, and 100% rule-compliant pre-production treatment.
+  </Step>
+  <Step title="2 — Global Team State">
+    Injects the `TeamProfile` data: production team name, admin username, location, full crew roster by role, cast roster with visual profiles (ethnicity, hair, build, visual anchor, physicality), and available gear catalog. If no profile is configured, a default indie-crew placeholder is used so generation never hard-fails.
+  </Step>
+  <Step title="3 — Active Directorial Vision">
+    Injects the active `DirectorialVision` constraint set: vision name, description, visual economy and camera movement, lighting and colour grading intent, and audio landscape and music intent. If none is active, a versatile cinematic fallback note is substituted.
+  </Step>
+  <Step title="4 — Active Thematic Framework">
+    Injects the active `ThematicFramework`: framework name, description, core philosophy and subtext, emotional arc and climax dynamics, and world rules and atmospheric logic. Falls back gracefully if none is active.
+  </Step>
+  <Step title="5 — Active Idea Seed">
+    Injects the active `IdeaSeed`: seed name, description, inciting incident, complications and midpoint twists, ending targets and resolution notes. If `max_actors` is set, an explicit cast-size cap instruction is appended here.
+  </Step>
+  <Step title="6 — Active Logistical Constraints">
+    Injects the active `LogisticalConstraint`: set name, description, filming locations, sub-locations, location layout and lighting details, additional available cast roster (with wardrobe notes), and available set dressing, props, and dialogue hooks.
+  </Step>
+  <Step title="7 — Additional Filmmaker Directives (optional)">
+    An open text field for one-off instructions that should influence the current generation only. This section is **omitted entirely** when the field is empty — it does not inject a blank header, conserving tokens.
+  </Step>
+  <Step title="8 — Output Schema Directives">
+    Instructs the model to structure its output as clean Markdown with six required headers: Film Title & Logline, Character Roster & Casting, Narrative Synopsis & Thematic Arc, Scene-by-Scene Breakdown, Sample Dialogue Snippets, and Festival Compliance Checklist.
+  </Step>
+  <Step title="9 — Friday Night Draw Kickoff Input">
+    Injects all seven `FridayDraw` fields verbatim: primary genre, secondary genre, required character name, trait, and gender, required prop, and the required verbatim dialogue line.
+  </Step>
+  <Step title="10 — Immutable Festival Rules (Recency Effect — anchored at absolute bottom)">
+    The four hard compliance mandates appear last — always. See details below.
+  </Step>
+</Steps>
+
+## The 4 Immutable Festival Rules
+
+Section 10 re-states the festival requirements in unambiguous imperative language drawn directly from the active `FridayDraw` data:
+
+<CardGroup cols={2}>
+  <Card title="Runtime Pacing" icon="clock">
+    The script structure and scene pacing **must** target a 4–7 minute total runtime. The AI is prohibited from writing scenes that cumulatively exceed 7 minutes of screen time.
+  </Card>
+  <Card title="Verbatim Dialogue" icon="quote-left">
+    The `required_line` must appear **verbatim** — spoken, sung, or written. The line may be split between two actors sequentially with no extra words injected. Non-English translations require exact verbatim subtitles.
+  </Card>
+  <Card title="Required Prop" icon="box">
+    The `required_prop` must be **physically seen on screen AND actively used** in the film or plot. It cannot sit passively in the background as inert set dressing.
+  </Card>
+  <Card title="Required Character Linkage" icon="user">
+    The `character_name` and `character_trait` must belong to the **same on-screen entity**. The character must physically appear in the film; their name does not need to be spoken aloud.
+  </Card>
+</CardGroup>
+
+## Additional Prompt Compilers
+
+Beyond the primary treatment compiler, `PromptBuilder` exposes four specialised compilers for downstream pipeline stages:
+
+<Accordion title="compile_revision_prompt() — Stateless Token Conservation">
+  Revision prompts are **stateless**: the compiler strips any prior revision sections from the base system prompt and appends only the single most recent draft (as a JSON block) plus the newest filmmaker notes. This prevents the context window from bloating with a cumulative chain of all previous drafts. The Immutable Festival Rules are re-appended at the absolute bottom after every revision cycle.
+
+  ```python
+  # Revision prompt structure:
+  # [Base system prompt without prior revision sections]
+  # REVISION DIRECTIVES & PREVIOUS DRAFT
+  #   └─ Latest TreatmentOutput JSON
+  #   └─ Filmmaker revision notes
+  # IMMUTABLE FESTIVAL RULES  ← always last
+  ```
+</Accordion>
+
+<Accordion title="compile_screenplay_prompt() — Fountain Markup Generation">
+  Compiles a screenplay-specific system prompt that instructs Gemini to act as a Hollywood screenwriter and adapt the active `TreatmentOutput` JSON into a production-ready `.fountain` file targeting 4–6 pages. Includes strict Fountain syntax rules (scene headings, character names in ALL CAPS, parentheticals, transitions) and a CRITICAL OUTPUT MANDATE prohibiting markdown code fences or title-page metadata. The Friday Draw and Immutable Rules are appended at the bottom here too.
+</Accordion>
+
+<Accordion title="compile_shotlist_prompt() — StudioBinder Shot List Breakdown">
+  Instructs the model to act as a Director of Photography and break every scene from the source `.fountain` screenplay into a structured StudioBinder-style shot list. Each shot requires: shot number, scene heading, location, setup identifier, shot size (ECU/CU/MCU/MS/WS/EWS), camera movement, cast present, and a detailed visual description. Festival rules are enforced at the bottom.
+</Accordion>
+
+<Accordion title="compile_storyboard_prompt() — Monochrome Pre-Vis Sketch">
+  Compiles an image generation prompt for the Gemini image API targeting a 16:9 monochrome pencil storyboard sketch. Takes a single `ShotItem` and an optional `DirectorialVision` (for lighting contrast reference). The output mandate enforces no colour, no photorealistic textures, and functional Hollywood pre-vis aesthetic. This compiler does not include festival rules — it operates on a single shot, not a full script.
+</Accordion>
+
+## Previewing the Compiled Prompt
+
+Before spending API credits, you can inspect the exact prompt that will be sent to Gemini using the dry-run flag:
+
+```bash
+48hfp generate --dry-run
+```
+
+<Tip>
+  Always run `--dry-run` after a major constraint swap or after entering the Friday Draw for the first time. It lets you verify that the correct active constraint slugs are being resolved and that all seven draw fields appear correctly in Section 9 before you commit to a full generation.
+</Tip>
+
+For a full walkthrough of running your first generation, see [Guides → Generating a Treatment](/guides/generating-treatment). For the CLI reference, see [CLI → Generate](/cli/generate).

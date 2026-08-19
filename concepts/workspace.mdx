@@ -1,0 +1,100 @@
+---
+title: "Project Workspaces: Organizing Your 48HFP Film Assets"
+sidebarTitle: "Workspace"
+description: "A portable project directory holding every 48HFP film asset — profile, draw, constraint sets, versioned treatments, screenplays, and storyboards."
+---
+
+A **workspace** in 48HFP-Studio is a self-contained project directory that holds every asset belonging to a single 48-hour film: your team profile, Friday night draw data, all four constraint-set libraries, and every versioned output the pipeline produces. Because the active workspace path is tracked globally in `~/.48hfp/global_state.yaml`, you can maintain several workspaces on disk — one per competition year, city heat, or experiment — and switch between them instantly without touching any files by hand.
+
+## Directory Structure
+
+Running `48hfp workspace init <path>` scaffolds the following layout and immediately sets the new directory as active:
+
+```text
+your_workspace/
+├── profile.yaml          # workspace-local team profile (overrides ~/.48hfp_profile.yaml)
+├── draw.yaml             # Friday Night Draw kickoff parameters
+├── constraints/
+│   ├── logistical/       # LogisticalConstraint YAML files
+│   ├── directorial/      # DirectorialVision YAML files
+│   ├── thematic/         # ThematicFramework YAML files
+│   └── ideas/            # IdeaSeed YAML files
+├── outputs/              # versioned Markdown treatments  (v01.md, v02.md …)
+├── screenplays/          # versioned .fountain screenplays
+├── assets/               # exported .csv StudioBinder shot lists
+└── storyboards/          # generated .png pre-vis storyboard frames
+```
+
+<Note>
+  Default constraint sets are automatically seeded on first init via `seed_default_constraints()`. You receive 10 logistical presets (e.g. `late_night_diner_coffee_shop`, `stationary_sedan`), 12 director-archetype directorial and thematic pairs, and 4 idea seeds — a fully populated creative library before you type a single word of your story.
+</Note>
+
+## Global State Tracking
+
+The active workspace is persisted in `~/.48hfp/global_state.yaml` under the key `active_workspace_path`. The `get_workspace_root()` utility reads this file at runtime; if no workspace is set (or the recorded path no longer exists on disk), it silently falls back to the **current working directory** so the app never hard-crashes in a legacy or CI context.
+
+```yaml
+# ~/.48hfp/global_state.yaml
+active_workspace_path: /home/alice/films/city_heat_2025
+```
+
+## Core Workspace Commands
+
+<Steps>
+  <Step title="Initialize a new workspace">
+    Create the full directory structure and activate it in one command:
+
+    ```bash
+    48hfp workspace init ./city_heat_2025
+    ```
+
+    The path can be relative or absolute. The directory is created if it does not already exist.
+  </Step>
+
+  <Step title="Switch to an existing workspace">
+    Point the global state tracker at any directory you have already initialized:
+
+    ```bash
+    48hfp workspace switch ./archive/2024_heat
+    ```
+
+    The target directory must already exist. If it does not, re-run `workspace init` first.
+  </Step>
+
+  <Step title="Check workspace status">
+    Display a live summary of the active workspace — profile state, draw state, constraint counts by category, and number of generated treatment files:
+
+    ```bash
+    48hfp workspace status
+    ```
+
+    Running `48hfp workspace` with no subcommand produces the same status panel.
+  </Step>
+</Steps>
+
+## Workspace-Local vs. Global Profile
+
+Each workspace can carry its own `profile.yaml`. When 48HFP-Studio resolves the team profile, it looks inside the active workspace first. The global fallback at `~/.48hfp_profile.yaml` is only consulted when no workspace-local file exists. This means you can keep a standing global profile for your regular crew while overriding cast, gear, or locations per-project without modifying anything globally.
+
+<CardGroup cols={2}>
+  <Card title="Workspace Status Fields" icon="chart-bar">
+    `48hfp workspace status` reports: Team Profile (Configured / Missing), Friday Draw (Recorded / Missing), constraint set counts per category, and total generated treatment files in `outputs/`.
+  </Card>
+  <Card title="Output Versioning" icon="files">
+    All pipeline outputs use zero-padded non-overwrite versioning (`v01`, `v02`, …). A fresh `48hfp generate` never overwrites a previous draft — every version is preserved in the workspace.
+  </Card>
+</CardGroup>
+
+## What Gets Seeded Automatically
+
+When `seed_default_constraints()` runs at workspace init, it writes YAML files only for constraint names that do not already exist — it will never overwrite customisations you have made. The seeded presets include:
+
+- **10 Logistical presets** — interior and exterior shoot environments ranging from `upper_middle_class_residence` to `the_laundromat` and `office_building`
+- **12 Directorial/Thematic archetype pairs** — one `DirectorialVision` and one matching `ThematicFramework` for each director style (e.g. `wes_anderson`, `bong_joon_ho`, `david_lynch`, `greta_gerwig`)
+- **4 Idea Seeds** — ready-to-prime narrative hooks such as `late_night_visitor` and `expired_deadline`
+
+<Tip>
+  After `workspace init`, immediately run `48hfp workspace status` to confirm all four constraint categories are populated before you sit down for the Friday draw.
+</Tip>
+
+For the full command reference, see [CLI → Workspace](/cli/workspace).

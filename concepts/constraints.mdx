@@ -1,0 +1,224 @@
+---
+title: "Constraint Sets: The Creative Foundation of Every Generation"
+sidebarTitle: "Constraints"
+description: "Four modular types — Logistical, Directorial, Thematic, Idea Seed — define the physical and creative parameters fed into every AI generation request."
+---
+
+Constraint sets are the modular building blocks that prime the AI generation engine with the reality of your shoot. Rather than re-describing your locations, cast, visual style, and story hook from scratch every time you generate, you author each dimension once, save it as a named YAML file, and activate a single set per category. Only one constraint set from each of the four categories is active at a time; those four active slugs are stored on the `TeamProfile` model (`active_logistical_constraint`, `active_directorial_vision`, `active_thematic_framework`, `active_idea_seed`) and resolved automatically by the `PromptBuilder` at compile time.
+
+## The Four Constraint Types
+
+<CardGroup cols={2}>
+  <Card title="Logistical Constraint" icon="map-pin">
+    Physical shoot reality — locations, sub-locations, available cast, props, and set dressing.
+  </Card>
+  <Card title="Directorial Vision" icon="video">
+    Visual and audio style — camera movement, lighting palette, color grading intent, and scoring.
+  </Card>
+  <Card title="Thematic Framework" icon="book-open">
+    Narrative spine — core philosophy, emotional arc, and the internal logic rules of your story world.
+  </Card>
+  <Card title="Idea Seed" icon="seedling">
+    Pre-baked story hooks — inciting incident, complications, ending targets, and optional cast-size cap.
+  </Card>
+</CardGroup>
+
+## Name Slugs
+
+Every constraint set has a `name` field that is validated as a lowercase slug. Any spaces in the string you supply are automatically converted to underscores:
+
+```python
+# "Late Night Diner" → "late_night_diner"
+# "Wes Anderson"     → "wes_anderson"
+```
+
+Slugs are used as both the unique identifier and the YAML filename on disk (e.g. `constraints/directorial/wes_anderson.yaml`). Two sets of the same type cannot share a slug.
+
+## Detailed Field Reference
+
+<Accordion title="LogisticalConstraint — Physical Shoot Reality">
+  The `LogisticalConstraint` model maps directly to what your crew can physically put in front of the camera.
+
+  | Field | Type | Description |
+  |---|---|---|
+  | `name` | `str` | Unique lowercase slug identifier |
+  | `description` | `str` | Brief summary of the logistical setup |
+  | `locations` | `List[str]` | Primary filming locations (e.g. `Interior`, `Restaurant`, `Night`) |
+  | `sub_locations` | `List[str]` | Specific areas within the primary location (e.g. `Dining Room`, `Kitchen`) |
+  | `location_details` | `str` | Layout notes, lighting availability, spatial restrictions, noise levels |
+  | `other_characters` | `List[CharacterDetail]` | Additional available cast and their character traits |
+  | `available_set_dressing` | `List[str]` | Props, wardrobe items, and practical dialogue hooks available on set |
+
+  **`CharacterDetail` sub-model:**
+
+  | Field | Type | Description |
+  |---|---|---|
+  | `name` | `str` | Character name or role title |
+  | `actor_traits` | `str` | Age, gender, appearance, performance notes |
+  | `wardrobe` | `str` | Costume or wardrobe notes |
+  | `notes` | `str` | Personality, motives, or specific acting direction |
+
+  Example YAML saved to `constraints/logistical/late_night_diner_coffee_shop.yaml`:
+
+  ```yaml
+  name: late_night_diner_coffee_shop
+  description: ""
+  locations:
+    - Interior
+    - Commercial
+    - Night
+  sub_locations:
+    - Corner Vinyl Booth
+    - Service Counter / Stools
+    - Kitchen Pass-Through Window
+  location_details: >
+    Warm neon bounce through rainy exterior windows, reflective linoleum
+    flooring, hum of refrigeration and espresso steam.
+  available_set_dressing:
+    - Glass sugar dispensers
+    - Laminated menus
+    - Coffee pot warmers
+    - Chrome napkin holders
+    - Condiment caddy
+  other_characters: []
+  ```
+</Accordion>
+
+<Accordion title="DirectorialVision — Visual & Audio Style">
+  The `DirectorialVision` model encodes the look, feel, and sound of your film.
+
+  | Field | Type | Description |
+  |---|---|---|
+  | `name` | `str` | Unique lowercase slug identifier |
+  | `description` | `str` | Brief summary of this directorial vision |
+  | `visual_economy` | `str` | Visual pacing, shot design, camera movement, scene economy |
+  | `lighting_color` | `str` | Lighting mood, color palette, post-production color-grading intent |
+  | `audio_landscape` | `str` | Scoring intent, sound design, music genres, audio motifs |
+
+  Example (the built-in `wes_anderson` preset):
+
+  ```yaml
+  name: wes_anderson
+  description: >
+    Meticulous symmetrical composition, pastel color palettes, snap zooms,
+    and deadpan theatricality.
+  visual_economy: >
+    Rigid center-frame camera positioning, whip pans, snap zooms,
+    flat 90-degree angles.
+  lighting_color: >
+    Saturated pastel tones, vibrant primary colors, warm tungsten
+    diegetic glow.
+  audio_landscape: >
+    Upbeat vintage vinyl folk or baroque harpsichord contrasting
+    deadpan dialogue delivery.
+  ```
+</Accordion>
+
+<Accordion title="ThematicFramework — Philosophy & Emotional Arc">
+  The `ThematicFramework` model defines the internal logic and emotional trajectory of your story.
+
+  | Field | Type | Description |
+  |---|---|---|
+  | `name` | `str` | Unique lowercase slug identifier |
+  | `description` | `str` | Brief summary of the thematic framework |
+  | `core_philosophy` | `str` | Thematic spine, core message, directorial motivation |
+  | `emotional_arc` | `str` | Character emotional trajectory, tone shifts, climax dynamics |
+  | `world_rules` | `str` | Internal narrative logic, world rules, atmospheric constraints |
+
+  Example (the built-in `bong_joon_ho` preset):
+
+  ```yaml
+  name: bong_joon_ho
+  description: Sharp class critique, systemic inequality, and tragicomic human desperation.
+  core_philosophy: >
+    Social structures dictate human behavior; tragedy and comedy are two
+    sides of the same coin.
+  emotional_arc: >
+    Resourceful underdogs plot an ambitious scheme that collapses under
+    systemic pressure.
+  world_rules: >
+    Vertical architecture determines status; unexpected chaotic twists
+    shatter all calculated plans.
+  ```
+</Accordion>
+
+<Accordion title="IdeaSeed — Narrative Spark & Scenario">
+  The `IdeaSeed` model provides a pre-baked story scenario that focuses the treatment generator before the AI writes a single word of plot.
+
+  | Field | Type | Description |
+  |---|---|---|
+  | `name` | `str` | Unique lowercase slug identifier |
+  | `description` | `str` | Brief one-line summary of the scenario |
+  | `inciting_incident` | `str` | Initial spark, disruption, or story setup |
+  | `complications` | `str` | Obstacles, twists, escalating stakes, midpoint friction |
+  | `ending_targets` | `str` | Resolution direction, twist ending, or final emotional note |
+  | `max_actors` | `Optional[int]` | Recommended maximum actor count (omit for flexible/unlimited) |
+
+  Example (the built-in `expired_deadline` seed):
+
+  ```yaml
+  name: expired_deadline
+  description: >
+    Characters scramble in the final hour before an irreversible deadline
+    with everything on the line.
+  inciting_incident: >
+    A critical submission, ransom, or legal window is closing in sixty
+    minutes, and an essential document or key component is missing.
+  complications: >
+    A vital teammate vanishes or is unreachable; a key piece of tech fails;
+    an unexpected inspector or visitor arrives unannounced.
+  ending_targets: >
+    A photo-finish resolution where the outcome is secured through an
+    unconventional compromise rather than the original plan.
+  max_actors: 3
+  ```
+
+  When `max_actors` is set, the `PromptBuilder` includes an explicit cast-size instruction in the Idea Seed section of the system prompt, nudging the AI to keep the story lean and producible.
+</Accordion>
+
+## Built-In Constraint Library
+
+The app ships with a curated library of 12 director-archetype constraint pairs — one `DirectorialVision` and one matching `ThematicFramework` per archetype — seeded automatically on workspace init:
+
+```text
+wes_anderson        wong_kar_wai       david_lynch
+bong_joon_ho        denis_villeneuve   nicolas_winding_refn
+celine_sciamma      jordan_peele       alfonso_cuaron
+lars_von_trier      paul_thomas_anderson   greta_gerwig
+```
+
+Each preset slug names both the directorial and the thematic file, so activating `bong_joon_ho` for one category and a different slug for the other is perfectly valid — constraint types are fully independent.
+
+## Constraint Workflow
+
+<Steps>
+  <Step title="Create or browse constraint sets">
+    Use `48hfp constraints list` to view available sets per category, or `48hfp constraints add` to author a new one interactively. All sets are stored as YAML files inside the workspace `constraints/` directory.
+  </Step>
+  <Step title="Activate one set per category">
+    Use `48hfp constraints activate <type> <name>` to mark a set as active. Only one set per type is active at a time; the slug is written to `profile.yaml`.
+  </Step>
+  <Step title="Generate with the active context">
+    Run `48hfp generate` — the `PromptBuilder` resolves all four active slugs automatically and injects them into the system prompt hierarchy before calling the Gemini API.
+  </Step>
+</Steps>
+
+## Active State & YAML Storage
+
+Activating a constraint set stores its slug on the `TeamProfile`:
+
+```yaml
+# profile.yaml (excerpt)
+active_logistical_constraint: late_night_diner_coffee_shop
+active_directorial_vision: wong_kar_wai
+active_thematic_framework: wong_kar_wai
+active_idea_seed: uninvited_confessor
+```
+
+All constraint YAML files live inside the workspace `constraints/` subdirectory, in the subfolder matching their type (`logistical/`, `directorial/`, `thematic/`, `ideas/`). Loading, listing, saving, and deleting are handled by `studio/utils/constraint_store.py`.
+
+<Tip>
+  The **Filmmaker Quiz** (`48hfp workspace quiz`) analyses 10 stylistic questions and automatically activates the matching `DirectorialVision` and `ThematicFramework` pair for your archetype result. It is the fastest way to prime both visual-style constraints without manually browsing the library. See [Guides → Filmmaker Quiz](/guides/filmmaker-quiz) for a full walkthrough.
+</Tip>
+
+For the full CLI command reference, see [CLI → Constraints](/cli/constraints).

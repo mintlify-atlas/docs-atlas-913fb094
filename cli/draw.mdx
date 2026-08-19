@@ -1,0 +1,170 @@
+---
+title: "48hfp draw — Friday Night Draw Kickoff Commands"
+sidebarTitle: "draw"
+description: "Record the Friday Night Draw kickoff — genres, required character, prop, and verbatim dialogue line that every AI-generated treatment must satisfy."
+---
+
+The `draw` subcommand group captures the festival-mandated creative parameters revealed at the Friday night kickoff event. Every 48-hour film festival assigns each team a genre (or two), a required character with specific traits, a physical prop that must appear on screen, and a verbatim line of dialogue that must be spoken. 48HFP-Studio stores these as a `FridayDraw` object and weaves them into the Gemini system prompt so every treatment it generates is festival-compliant from the first token.
+
+## `48hfp draw`
+
+Running `48hfp draw` without a subcommand checks whether draw data has been recorded. If it has, the draw table is displayed; if not, a warning is shown and you are offered to launch the wizard immediately.
+
+```bash
+48hfp draw
+```
+
+---
+
+## `48hfp draw wizard` / `48hfp draw setup`
+
+Launches the interactive Friday Draw Wizard. Both `wizard` and `setup` are registered as the same command — use whichever feels natural. The wizard steps through Genre Group 1, Genre Group 2, character details, the required prop, and the required verbatim line. If existing draw data is found, it is shown and you are asked whether to overwrite it.
+
+```bash
+# Fully interactive
+48hfp draw wizard
+
+# Alias
+48hfp draw setup
+
+# Pre-filled — still interactive for any omitted fields
+48hfp draw wizard --genre1 "Horror" --character-name "Marcus"
+
+# Non-interactive — uses flags or random fallbacks for any omitted fields
+48hfp draw wizard \
+  --genre1 "Thriller / Suspense" \
+  --genre2 "Workplace Film" \
+  --character-name "Dana" \
+  --character-trait "Night Watchman" \
+  --character-gender "Female" \
+  --prop "Flashlight" \
+  --line "I did not see that coming." \
+  --non-interactive
+```
+
+<ParamField query="--genre1" type="string" placeholder="-g1">
+  Primary genre selected from **Genre Group 1**. Must match one of the 15 official Group 1 names (case-insensitive) or a fallback is auto-selected. See the full list below.
+</ParamField>
+
+<ParamField query="--genre2" type="string" placeholder="-g2">
+  Secondary genre selected from **Genre Group 2**. Must match one of the 15 official Group 2 names (case-insensitive) or a fallback is auto-selected.
+</ParamField>
+
+<ParamField query="--character-name" type="string" placeholder="-cn">
+  The festival-required character name that must appear in the film. If omitted in non-interactive mode, a random fallback name is used.
+</ParamField>
+
+<ParamField query="--character-trait" type="string" placeholder="-ct">
+  The character's required trait or profession (e.g. `Librarian`, `First Responder`). If omitted in non-interactive mode, a random fallback trait is used.
+</ParamField>
+
+<ParamField query="--character-gender" type="string" placeholder="-cg">
+  The character's required gender or sex specification. Defaults to `Male or Female` if omitted.
+</ParamField>
+
+<ParamField query="--prop" type="string" placeholder="-p">
+  The physical prop that must appear on screen in the finished film. If omitted in non-interactive mode, a random fallback prop is used.
+</ParamField>
+
+<ParamField query="--line" type="string" placeholder="-l">
+  The verbatim line of dialogue that must be spoken in the film. Surrounding quotes are stripped automatically. If omitted in non-interactive mode, a random fallback line is used.
+</ParamField>
+
+<ParamField query="--non-interactive" type="boolean">
+  Run the wizard without prompts. Uses provided flags; falls back to random selections from the official fallback pools for any field left empty.
+</ParamField>
+
+### Interactive genre selection
+
+In interactive mode, each genre group is presented as a numbered list. You can respond with:
+
+- A **number** (1–15) to select by index
+- The **genre name** (case-insensitive exact match)
+- **Enter** with no input to auto-select a random fallback
+
+<Accordion title="Genre Group 1 — 15 options">
+  | # | Genre |
+  |---|-------|
+  | 1 | Action / Adventure |
+  | 2 | Comedy |
+  | 3 | Dark Comedy |
+  | 4 | Drama |
+  | 5 | Fantasy |
+  | 6 | Film de Femme |
+  | 7 | Film Noir |
+  | 8 | Fish Out of Water |
+  | 9 | Horror |
+  | 10 | Mockumentary |
+  | 11 | Musical |
+  | 12 | Road Movie |
+  | 13 | Romance |
+  | 14 | Sci Fi |
+  | 15 | Thriller / Suspense |
+</Accordion>
+
+<Accordion title="Genre Group 2 — 15 options">
+  | # | Genre |
+  |---|-------|
+  | 1 | Buddy Film |
+  | 2 | Family Film |
+  | 3 | Food Film |
+  | 4 | Heist |
+  | 5 | Inspirational Film |
+  | 6 | Misunderstanding |
+  | 7 | Moral Dilemma |
+  | 8 | Revenge |
+  | 9 | Romantic Comedy |
+  | 10 | Silent Film |
+  | 11 | Single Room Movie |
+  | 12 | Sports Film / Game Film |
+  | 13 | Utopian or Dystopian |
+  | 14 | Vacation / Holiday Film |
+  | 15 | Workplace Film |
+</Accordion>
+
+---
+
+## `48hfp draw show`
+
+Displays the currently recorded Friday Draw parameters in a formatted table. Exits with code `1` if no draw data has been saved yet.
+
+```bash
+48hfp draw show
+```
+
+No arguments or options.
+
+---
+
+## `48hfp draw reset`
+
+Clears and permanently deletes the active Friday Draw data file. A confirmation prompt is shown by default.
+
+```bash
+# With confirmation prompt
+48hfp draw reset
+
+# Skip confirmation
+48hfp draw reset --force
+48hfp draw reset -f
+```
+
+<ParamField query="--force" type="boolean" placeholder="-f">
+  Bypass the "Are you sure?" confirmation prompt and delete draw data immediately.
+</ParamField>
+
+<Warning>
+  Resetting the draw removes all genre, character, prop, and line data from the active workspace. This action cannot be undone — re-run `48hfp draw wizard` to record new data.
+</Warning>
+
+---
+
+## `48hfp draw prompt`
+
+Compiles the complete hierarchical system prompt — exactly as it would be sent to the Gemini API — and displays it in a formatted panel. Includes all active constraint sets, team profile context, and the Friday Draw parameters. Useful for auditing prompt assembly before running `48hfp generate`.
+
+```bash
+48hfp draw prompt
+```
+
+No arguments or options.

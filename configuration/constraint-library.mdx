@@ -1,0 +1,292 @@
+---
+title: "Managing the Built-In and Custom Constraint Library"
+sidebarTitle: "Constraint Library"
+description: "Browse 13 director-modeled presets across four constraint categories, learn the YAML schema for each type, and create or edit your own custom constraint sets."
+---
+
+The constraint library is the creative engine that shapes every AI generation in 48HFP-Studio. Rather than manually describing a visual aesthetic or logistical setup in a free-text prompt each time, you define reusable constraint sets once — then activate the combination you want before generating. The tool ships with a comprehensive library of built-in presets modeled after acclaimed directors and real indie shoot scenarios, and you can extend it with as many custom sets as your workflow demands.
+
+## Built-In Presets
+
+The library ships with presets across all four constraint categories. They are seeded automatically into your workspace on `48hfp workspace init`.
+
+### Directorial Visions (`constraints/directorial/`)
+
+Thirteen presets defining visual economy, lighting and color palette, and audio landscape intent:
+
+<CardGroup cols={2}>
+  <Card title="wes_anderson" icon="film">Meticulous symmetrical composition, pastel palettes, snap zooms, and deadpan theatricality.</Card>
+  <Card title="wong_kar_wai" icon="film">Step-printed motion, neon-drenched nightscapes, handheld intimacy, and urban yearning.</Card>
+  <Card title="david_lynch" icon="film">Surreal dream logic, uncanny industrial dark ambient soundscapes, and flickering chiaroscuro.</Card>
+  <Card title="bong_joon_ho" icon="film">Kinetic camera blocking, sudden genre shifts, sharp spatial verticality, and social satire.</Card>
+  <Card title="denis_villeneuve" icon="film">Brutalist architectural scale, monolithic shadows, bass-heavy atmospheric scoring.</Card>
+  <Card title="alfonso_cuaron" icon="film">Extended bravura long takes, immersive handheld tracking, and spatial geography.</Card>
+  <Card title="greta_gerwig" icon="film">Witty overlapping dialogue, warm nostalgic tones, and literary tableau compositions.</Card>
+  <Card title="jordan_peele" icon="film">Subterranean psychological horror, social allegory, uncanny humor, and escalating paranoia.</Card>
+  <Card title="lars_von_trier" icon="film">Dogme 95 raw handheld camera, naturalistic lighting, diegetic-only audio.</Card>
+  <Card title="nicolas_winding_refn" icon="film">High-contrast neon synthwave, hypnotic violence, minimal dialogue, glacial tracking.</Card>
+  <Card title="paul_thomas_anderson" icon="film">Period authenticity, sweeping tracking shots, character rivalries, and orchestral energy.</Card>
+  <Card title="celine_sciamma" icon="film">Intimate natural lighting, lingering artistic gazes, and tactile emotional honesty.</Card>
+  <Card title="a24_slow_burn" icon="film">Restrained pacing, naturalistic performances, and creeping atmospheric dread.</Card>
+</CardGroup>
+
+### Thematic Frameworks (`constraints/thematic/`)
+
+A matching thematic preset exists for each of the 13 directorial visions above, plus one standalone:
+
+- `wes_anderson`, `wong_kar_wai`, `david_lynch`, `bong_joon_ho`, `denis_villeneuve`, `alfonso_cuaron`, `greta_gerwig`, `jordan_peele`, `lars_von_trier`, `nicolas_winding_refn`, `paul_thomas_anderson`, `celine_sciamma`, `existential_dread`
+
+### Logistical Constraints (`constraints/logistical/`)
+
+- `interior_dive_bar` — Interior dive bar shoot with practical neon lighting and bar set dressing
+- `interior_indie_crew` — Default indoor indie apartment setup with kitchen and living room locations
+
+### Idea Seeds (`constraints/ideas/`)
+
+- `celebrity_apology_video` — Preloaded inciting incident, complications, and ending targets for a viral apology arc
+- `late_night_visitor` — Unexpected reunion during a citywide power outage, resolving in forgiveness
+
+## Constraint YAML Schemas
+
+Each constraint type has its own YAML schema. The examples below are drawn directly from the bundled library files.
+
+<Accordion title="Directorial Vision — wes_anderson.yaml">
+  Directorial Visions define three cinematic dimensions: how the camera moves and scenes are constructed (`visual_economy`), how the image looks (`lighting_color`), and what the film sounds like (`audio_landscape`).
+
+  ```yaml
+  name: wes_anderson
+  description: Meticulous symmetrical composition, pastel color palettes, snap zooms,
+    and deadpan theatricality.
+  visual_economy: Rigid center-frame camera positioning, whip pans, snap zooms, flat
+    90-degree angles.
+  lighting_color: Saturated pastel tones, vibrant primary colors, warm tungsten diegetic
+    glow.
+  audio_landscape: Upbeat vintage vinyl folk or baroque harpsichord contrasting deadpan
+    dialogue delivery.
+  created_at: '2026-08-09T16:06:57.496518'
+  updated_at: '2026-08-09T16:06:57.496726'
+  ```
+
+  **Schema fields:**
+
+  <ParamField path="name" type="str" required>
+    Unique slug identifier. Must be lowercase with underscores (e.g., `wes_anderson`). Validated automatically on load.
+  </ParamField>
+  <ParamField path="description" type="str" default='""'>
+    One-sentence summary of this directorial vision, displayed in `48hfp constraints list`.
+  </ParamField>
+  <ParamField path="visual_economy" type="str" default='""'>
+    Visual pacing, shot design, camera movement, and scene economy instructions injected into the generation prompt.
+  </ParamField>
+  <ParamField path="lighting_color" type="str" default='""'>
+    Lighting mood, color palette, and post-production color grading intent.
+  </ParamField>
+  <ParamField path="audio_landscape" type="str" default='""'>
+    Scoring intent, sound design directives, music genres, and recurring audio motifs.
+  </ParamField>
+</Accordion>
+
+<Accordion title="Logistical Constraint — interior_indie_crew.yaml">
+  Logistical Constraints represent the physical shoot reality: where you are filming, what sub-spaces are available, and what set dressing and character assets are on hand.
+
+  ```yaml
+  name: interior_indie_crew
+  description: Default indoor indie shoot setup with a small crew and kitchen/living
+    room locations.
+  locations:
+    - Interior
+    - Apartment
+    - Day/Night
+  sub_locations:
+    - Living Room
+    - Kitchen
+    - Hallway
+    - Balcony
+  location_details: Natural daylight through living room windows. Kitchen equipped
+    with island counter and fluorescent overheads.
+  other_characters:
+    - name: Eclectic Neighbor
+      actor_traits: 40s, eccentric posture, loud voice
+      wardrobe: Bright bathrobe or oversized vintage cardigan
+      notes: Provides unexpected plot exposition
+  available_set_dressing:
+    - Vintage coffee mug
+    - Flickering table lamp
+    - Unopened letter on kitchen counter
+    - "Running Joke: 'Did anyone actually remember the coffee?'"
+  created_at: '2026-08-08T16:00:18.278609'
+  updated_at: '2026-08-08T16:00:18.279552'
+  ```
+
+  **Schema fields:**
+
+  <ParamField path="name" type="str" required>
+    Unique slug identifier for this logistical setup (e.g., `interior_indie_crew`).
+  </ParamField>
+  <ParamField path="description" type="str" default='""'>
+    Brief summary of the shoot environment.
+  </ParamField>
+  <ParamField path="locations" type="list[str]" default="[]">
+    Top-level filming locations (e.g., `Interior`, `Apartment`, `Night`).
+  </ParamField>
+  <ParamField path="sub_locations" type="list[str]" default="[]">
+    Specific rooms or areas within the main location (e.g., `Living Room`, `Kitchen`, `Balcony`).
+  </ParamField>
+  <ParamField path="location_details" type="str" default='""'>
+    Layout notes, lighting availability, spatial restrictions, and noise level context.
+  </ParamField>
+  <ParamField path="other_characters" type="list[CharacterDetail]" default="[]">
+    Additional available cast members with `name`, `actor_traits`, `wardrobe`, and `notes` sub-fields.
+  </ParamField>
+  <ParamField path="available_set_dressing" type="list[str]" default="[]">
+    Available props, set dressing items, wardrobe assets, running jokes, or specific dialogue hooks.
+  </ParamField>
+</Accordion>
+
+<Accordion title="Thematic Framework — bong_joon_ho.yaml">
+  Thematic Frameworks define the philosophical spine, emotional arc trajectory, and the world's internal narrative logic that the AI uses to structure character motivation and story escalation.
+
+  ```yaml
+  name: bong_joon_ho
+  description: Sharp class critique, systemic inequality, and tragicomic human desperation.
+  core_philosophy: Social structures dictate human behavior; tragedy and comedy are
+    two sides of the same coin.
+  emotional_arc: Resourceful underdogs plot an ambitious scheme that collapses under
+    systemic pressure.
+  world_rules: Vertical architecture determines status; unexpected chaotic twists shatter
+    all calculated plans.
+  created_at: '2026-08-09T16:06:57.496561'
+  updated_at: '2026-08-09T16:06:57.500271'
+  ```
+
+  **Schema fields:**
+
+  <ParamField path="name" type="str" required>
+    Unique slug identifier for this thematic framework (e.g., `bong_joon_ho`).
+  </ParamField>
+  <ParamField path="description" type="str" default='""'>
+    One-sentence summary of the thematic stance.
+  </ParamField>
+  <ParamField path="core_philosophy" type="str" default='""'>
+    The thematic spine, core message, and directorial motivation injected at the top of the generation prompt.
+  </ParamField>
+  <ParamField path="emotional_arc" type="str" default='""'>
+    Character emotional trajectory, tone shifts, and climax dynamics guidance.
+  </ParamField>
+  <ParamField path="world_rules" type="str" default='""'>
+    Internal narrative logic, world rules, and atmospheric constraints that govern the story's universe.
+  </ParamField>
+</Accordion>
+
+## Seeding Defaults on Workspace Init
+
+When you run `48hfp workspace init`, the tool calls `seed_default_constraints()` automatically. This function copies all bundled preset YAML files into the workspace's `constraints/` directory structure:
+
+```
+<workspace>/
+└── constraints/
+    ├── directorial/
+    │   ├── wes_anderson.yaml
+    │   ├── bong_joon_ho.yaml
+    │   └── ...
+    ├── logistical/
+    │   ├── interior_indie_crew.yaml
+    │   └── interior_dive_bar.yaml
+    ├── thematic/
+    │   ├── bong_joon_ho.yaml
+    │   ├── existential_dread.yaml
+    │   └── ...
+    └── ideas/
+        ├── late_night_visitor.yaml
+        └── celebrity_apology_video.yaml
+```
+
+Seeding is idempotent — existing constraint files are never overwritten. If you have customized a preset, your version is preserved.
+
+## Creating Custom Constraints
+
+<Steps>
+  <Step title="Run the create command">
+    Launch the interactive creation wizard:
+
+    ```bash
+    48hfp constraints create
+    ```
+
+    You will be prompted to select a constraint type (`logistical`, `directorial`, `thematic`, or `idea`) and fill out each field.
+  </Step>
+  <Step title="Enter a valid slug name">
+    The name must be lowercase with underscores and must be unique within its type category. Examples: `my_noir_vision`, `rooftop_night_shoot`, `identity_crisis`.
+
+    ```
+    Set Slug Name (e.g. neo_noir_thriller): rooftop_night_shoot
+    ```
+  </Step>
+  <Step title="Fill out type-specific fields">
+    The wizard prompts for each field relevant to the selected type. For a directorial vision, these are `visual_economy`, `lighting_color`, and `audio_landscape`. For a thematic framework, they are `core_philosophy`, `emotional_arc`, and `world_rules`.
+  </Step>
+</Steps>
+
+### Non-Interactive Creation
+
+```bash
+48hfp constraints create \
+  --type directorial \
+  --name my_noir_vision \
+  --description "Venetian blind shadows, rain-slicked streets, femme fatale framing" \
+  --non-interactive
+```
+
+## Editing Constraints
+
+Edit any constraint field-by-field with the interactive editor:
+
+```bash
+48hfp constraints edit wes_anderson
+```
+
+The editor pre-populates each prompt with the current saved value — press **Enter** to keep it unchanged. Edits are saved immediately on completion.
+
+To target a specific type when a slug exists in multiple categories, pass `--type`:
+
+```bash
+48hfp constraints edit bong_joon_ho --type thematic
+```
+
+## Activating Constraints
+
+Set one or more constraint slots as active for the next generation run. Active constraints are stored in your `TeamProfile`:
+
+```bash
+48hfp constraints set-active \
+  --logistical interior_indie_crew \
+  --directorial wes_anderson \
+  --thematic bong_joon_ho \
+  --idea late_night_visitor
+```
+
+You can activate a single slot at a time by omitting the other flags:
+
+```bash
+48hfp constraints set-active --directorial nicolas_winding_refn
+```
+
+View the currently primed active set at any time:
+
+```bash
+48hfp constraints show-active
+```
+
+## Listing All Constraints
+
+```bash
+48hfp constraints list
+```
+
+This command seeds any missing defaults, then displays a formatted table of all available sets across all four categories, with active indicators marking the currently primed slots.
+
+<Tip>
+  Constraint sets are plain YAML files — you can copy them freely between workspaces. To reuse a custom directorial vision in a new workspace, copy its YAML file from `<source_workspace>/constraints/directorial/` into the equivalent directory in the destination workspace. The slug name in the file must match the filename (without `.yaml`).
+</Tip>
+
+For a full reference of all `48hfp constraints` subcommands and flags, see the [Constraints CLI reference](/cli/constraints).

@@ -1,0 +1,117 @@
+{
+  "projectType": "cli-tool",
+  "projectName": "48HFP-Studio",
+  "projectDescription": "A terminal-native AI co-pilot that guides indie film teams through the full 48-hour film festival pre-production pipeline — from Friday Night Draw to treatment, screenplay, shot list, and pre-vis storyboards.",
+  "theme": "palm",
+  "primaryColor": "#E85D04",
+  "lightColor": "#FFF3E0",
+  "darkColor": "#1A0A00",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "concepts/workspace",
+              "concepts/constraints",
+              "concepts/friday-draw",
+              "concepts/prompt-engine"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/tui-walkthrough",
+              "guides/generating-treatment",
+              "guides/screenplay-engine",
+              "guides/shot-list-storyboards",
+              "guides/filmmaker-quiz",
+              "guides/versioning-outputs"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "configuration/team-profile",
+              "configuration/environment",
+              "configuration/constraint-library"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "CLI Reference",
+        "groups": [
+          {
+            "group": "Commands",
+            "pages": [
+              "cli/overview",
+              "cli/workspace",
+              "cli/config",
+              "cli/draw",
+              "cli/constraints",
+              "cli/generate",
+              "cli/info"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Terminal User Interface (TUI) built with Textual — split-pane workspace with keyboard navigation",
+    "Friday Night Draw Wizard — captures genres, character, required prop, and verbatim dialogue line",
+    "Tri-Split Constraint Architecture — Logistical, Directorial Vision, and Thematic Framework sets",
+    "Filmmaker Personality Quiz — 10-question archetype discovery that primes creative constraints",
+    "AI Treatment Generator — produces a 6-part structured film treatment with Festival Compliance Checklist",
+    "Screenplay Engine — adapts treatments to production-ready .fountain screenplays",
+    "StudioBinder Shot List — AI-generated scene-by-scene camera breakdown exported to CSV",
+    "Pre-Vis Storyboards — 16:9 monochrome storyboard panels generated via Gemini Image API",
+    "Safe-Write Versioning — zero-padded non-overwrite output versioning (v01, v02, …)",
+    "Hierarchical Prompt Builder with Recency Effect — immutable festival rules anchored at prompt bottom"
+  ],
+  "publicApiSurface": [
+    "48hfp (TUI launch — default no-args invocation)",
+    "48hfp workspace init <path>",
+    "48hfp workspace switch <path>",
+    "48hfp workspace status",
+    "48hfp workspace quiz",
+    "48hfp config setup",
+    "48hfp config show",
+    "48hfp config path",
+    "48hfp draw wizard",
+    "48hfp draw show",
+    "48hfp draw reset",
+    "48hfp draw prompt",
+    "48hfp constraints list",
+    "48hfp constraints create",
+    "48hfp constraints show <name>",
+    "48hfp constraints edit <name>",
+    "48hfp constraints delete <name>",
+    "48hfp constraints set-active",
+    "48hfp constraints show-active",
+    "48hfp generate [--model] [--output-dir] [--dry-run]",
+    "48hfp prompt",
+    "48hfp info",
+    "InferenceEngine.generate_treatment(prompt, model_name, api_key)",
+    "InferenceEngine.revise_treatment(current_treatment, notes, original_prompt, model_name, api_key)",
+    "InferenceEngine.generate_screenplay(prompt, model_name, api_key)",
+    "InferenceEngine.generate_shotlist(prompt, model_name, api_key)",
+    "InferenceEngine.generate_storyboard_image(prompt, api_key)",
+    "PromptBuilder.compile_system_prompt(...)",
+    "PromptBuilder.compile_revision_prompt(current_treatment, notes, original_prompt, ...)",
+    "PromptBuilder.compile_screenplay_prompt(treatment, draw, profile, additional_instructions)",
+    "PromptBuilder.compile_shotlist_prompt(screenplay_text, profile, draw)",
+    "PromptBuilder.compile_storyboard_prompt(shot, directorial_vision)"
+  ]
+}

@@ -1,0 +1,179 @@
+---
+title: "Generating a Festival-Compliant Film Treatment"
+sidebarTitle: "Film Treatment"
+description: "Walk through the AI treatment generation flow, the 6-part structured output, and what every field in the Festival Compliance Checklist actually verifies."
+---
+
+The treatment generator is the core of 48HFP-Studio's pre-production pipeline. It compiles every active constraint — your team profile, Friday Draw parameters, logistical locations, directorial vision, thematic framework, and optional idea seed — into a single hierarchical system prompt and sends it to the Gemini API, which returns a fully structured, festival-compliant film treatment as validated JSON.
+
+## Prerequisites
+
+Before generating, confirm the following are configured:
+
+<CardGroup cols={2}>
+  <Card title="Active Workspace" icon="folder">
+    A workspace directory must be initialized. Use `W` (Workspace Manager) in the TUI or `48hfp workspace init <path>` from the CLI.
+  </Card>
+  <Card title="Team Profile" icon="users">
+    Set team name, location, crew, and cast via `P` (Profile Setup) or `48hfp config setup`.
+  </Card>
+  <Card title="Friday Draw" icon="dice">
+    Record festival requirements (genres, character, prop, required line) via `D` (Draw Wizard) immediately after kickoff.
+  </Card>
+  <Card title="Gemini API Key" icon="key">
+    Set `GEMINI_API_KEY` in your environment or via the `S` (Settings) modal. The key is persisted to `.env`.
+  </Card>
+</CardGroup>
+
+<Note>
+  Constraint sets (Logistical Constraint, Directorial Vision, Thematic Framework, Idea Seed) are optional. If none are active, the `PromptBuilder` will still generate a treatment using default creative directives and your Friday Draw data alone.
+</Note>
+
+## Two Ways to Generate
+
+**From the TUI:** press `G` or click **⚡ Generate Treatment [G]** in the Recipe Pane. Generation runs in a `@work(thread=True)` background worker so the interface stays fully responsive.
+
+**From the CLI:**
+
+```bash
+# Standard generation using active workspace state
+48hfp generate
+
+# Preview the compiled prompt without calling the Gemini API
+48hfp generate --dry-run
+
+# Override the Gemini model for this run
+48hfp generate --model gemini-3.0-pro
+
+# Save output to a custom directory instead of the workspace default
+48hfp generate --output-dir ./my_outputs/
+```
+
+## Generation Flow
+
+<Steps>
+  <Step title="Compile the System Prompt">
+    `PromptBuilder.compile_system_prompt()` assembles a 10-section hierarchical prompt in strict order:
+
+    1. System Persona Directive
+    2. Global Team State (profile, cast, gear)
+    3. Active Directorial Vision
+    4. Active Thematic Framework
+    5. Active Idea Seed
+    6. Active Logistical Constraints
+    7. Additional Filmmaker Directives (omitted if empty)
+    8. Output Schema Directives
+    9. Friday Night Draw (genres, character, prop, required line)
+    10. **Immutable Festival Rules** — placed at the absolute bottom to exploit the Recency Effect
+
+    The Immutable Rules section repeats the verbatim dialogue line, required prop, required character, and 4–7 minute runtime mandate with `CRITICAL` priority language.
+  </Step>
+  <Step title="Call the Gemini API">
+    `InferenceEngine.generate_treatment()` calls `client.models.generate_content()` with:
+
+    ```python
+    config=types.GenerateContentConfig(
+        response_mime_type="application/json",
+        response_schema=TreatmentOutput,
+    )
+    ```
+
+    Structured output mode instructs Gemini to return a JSON payload that exactly matches the `TreatmentOutput` Pydantic schema — no freeform text wrapping the JSON.
+  </Step>
+  <Step title="Retry on Transient Errors">
+    The engine retries up to **3 times** (`MAX_RETRIES = 3`) with exponential backoff (`2^(attempt-1)` seconds) for HTTP 500/502/503/504, `overloaded`, `unavailable`, `resourceExhausted`, and `rate limit` errors. Non-transient errors raise `InferenceError` immediately.
+  </Step>
+  <Step title="Parse and Validate the Response">
+    If `response.parsed` is a populated `TreatmentOutput`, it is returned directly. Otherwise the engine falls back to `TreatmentOutput.model_validate_json(response.text)` for manual Pydantic validation.
+  </Step>
+  <Step title="Convert to Markdown and Save">
+    `convert_treatment_to_markdown()` renders the structured object as a human-readable Markdown document. `save_treatment_output()` scans the output directory for existing `treatment_v*.md` files, increments to the next zero-padded version, and writes the file — **never overwriting an existing draft**.
+  </Step>
+  <Step title="Display in the Output Pane">
+    The TUI pushes the Markdown string to the Output Pane and unmounts the `LoadingIndicator`. A toast notification confirms the saved file path. The **Revision Pane** becomes visible at the bottom of the Output Pane.
+  </Step>
+</Steps>
+
+## The 6-Part TreatmentOutput Structure
+
+The Gemini API is constrained to return a JSON object matching the `TreatmentOutput` Pydantic model exactly. Every field below is guaranteed to be present in a successful response.
+
+<Accordion title="1. title_and_logline">
+  | Field | Type | Description |
+  |-------|------|-------------|
+  | `title` | `str` | Working title of the short film |
+  | `genre_blend` | `str` | Primary + secondary genre combination (e.g., `"Film Noir / Single Room Movie"`) |
+  | `logline` | `str` | 1–2 sentence dramatic logline summarizing protagonist, conflict, and stakes |
+</Accordion>
+
+<Accordion title="2. character_roster">
+  A list of `CharacterRosterItem` objects — one per named character:
+
+  | Field | Type | Description |
+  |-------|------|-------------|
+  | `name` | `str` | Character name |
+  | `actor_or_traits` | `str` | Assigned actor or key physical/personality traits |
+  | `role` | `str` | Protagonist, Antagonist, Supporting, Cameo, etc. |
+  | `is_required_character` | `bool` | `True` if this character satisfies the 48HFP required character constraint |
+  | `visual_profile` | `VisualProfile` | Ethnicity, hair color/style, build/silhouette, and signature visual anchor |
+</Accordion>
+
+<Accordion title="3. synopsis">
+  A `NarrativeSynopsis` object with four fields:
+
+  | Field | Description |
+  |-------|-------------|
+  | `act_1_setup` | World building, protagonist goal, and inciting incident |
+  | `act_2_escalation` | Complications, rising tension, midpoint shift, and obstacle escalation |
+  | `act_3_climax_resolution` | Dramatic climax, resolution, and emotional payoff |
+  | `thematic_arc` | Core theme and character motivation integration |
+</Accordion>
+
+<Accordion title="4. scene_breakdown">
+  A list of `SceneBreakdownItem` objects — one per scene:
+
+  | Field | Type | Description |
+  |-------|------|-------------|
+  | `scene_number` | `int` | Sequential scene number |
+  | `heading` | `str` | Scene heading (e.g., `"INT. CLOCK SHOP - NIGHT"`) |
+  | `location` | `str` | Physical filming location |
+  | `time_of_day` | `str` | DAY, NIGHT, DUSK, or DAWN |
+  | `characters_present` | `List[str]` | Character names appearing in the scene |
+  | `action_summary` | `str` | Detailed visual action and pacing summary |
+  | `props_used` | `List[str]` | Key props used, including the required prop |
+</Accordion>
+
+<Accordion title="5. dialogue_snippets">
+  A list of `DialogueSnippetItem` objects:
+
+  | Field | Type | Description |
+  |-------|------|-------------|
+  | `character` | `str` | Speaking character |
+  | `line` | `str` | Dialogue text |
+  | `is_required_line` | `bool` | `True` if this snippet contains the verbatim required line |
+  | `context_notes` | `str` | Dramatic context or delivery instructions |
+</Accordion>
+
+<Accordion title="6. compliance_checklist">
+  A `FestivalComplianceChecklist` object — four boolean checks plus notes:
+
+  | Field | Passes When |
+  |-------|-------------|
+  | `verbatim_line_verified` | The required dialogue line appears verbatim somewhere in the treatment |
+  | `prop_usage_verified` | The required prop is actively used in at least one scene (not merely background dressing) |
+  | `character_linkage_verified` | The required character name and trait/profession belong to the same on-screen entity |
+  | `pacing_runtime_verified` | Scene count and action density fit a 4–7 minute runtime |
+  | `compliance_notes` | Freeform explanation of how each constraint was satisfied |
+</Accordion>
+
+<Note>
+  A compliance field value of `true` means the AI has verified that constraint is satisfied in the treatment. A `false` value is a signal to revise — use the Revision Pane or rerun with additional directives to fix specific gaps before moving to the Screenplay Engine.
+</Note>
+
+## Iterative Revision
+
+After generation, the Revision Pane appears at the bottom of the Output Pane. Enter director's notes (e.g., `"Make the ending darker"`, `"Add a confrontation at the harbor"`) and click **🔄 Submit Revision**.
+
+`PromptBuilder.compile_revision_prompt()` is stateless and token-efficient: it preserves the base system prompt, strips out any prior revision directives, injects only the **single latest draft** as a JSON payload and the **newest notes**, and re-appends the Immutable Festival Rules at the bottom. Old draft history is never accumulated.
+
+Each revision saves as the next versioned file (`treatment_v02.md`, `treatment_v03.md`, etc.) so you can always roll back.
