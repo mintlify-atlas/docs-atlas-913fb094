@@ -1,7 +1,7 @@
 ---
-title: "Building Shot Lists and Pre-Vis Storyboards"
+title: "Building Shot Lists and Generating Pre-Vis Storyboards"
 sidebarTitle: "Shot Lists"
-description: "Learn how the Shot List Engine breaks your Fountain screenplay into a StudioBinder camera breakdown, exports to CSV, and generates Gemini Image storyboard panels."
+description: "Learn how the Shot List Engine breaks your Fountain screenplay into a StudioBinder camera breakdown, exports to CSV, and generates storyboard panels."
 ---
 
 Once you have a screenplay, the Shot List Engine parses every scene and asks Gemini to plan the production as a Director of Photography would — assigning shot sizes, camera movements, setups, and cast to each individual camera position. The results render as a live `DataTable` in the TUI and export as a `.csv` file ready for production day. Optionally, 48HFP-Studio can then call the Gemini Image API to generate a 16:9 monochrome pre-vis storyboard sketch for every shot in the list.
@@ -61,10 +61,10 @@ The `ShotListBase` wrapper adds a `title` field (sourced from the active treatme
 
 ## CSV Export
 
-After generation, `save_shotlist_csv()` exports the shot list using pandas. The CSV is saved to:
+After generation, `save_shotlist_csv()` exports the shot list using pandas. The CSV is saved to the active project folder:
 
 ```
-assets/shotlist_v01.csv
+projects/Your_Film_Title/shotlist_v01.csv
 ```
 
 Columns in the exported file match the `ShotItem` fields: Shot, Scene, Location, Setup, Shot Size, Camera Movement, Cast, Description. Each new generation increments the version number (`v02`, `v03`, etc.) without overwriting existing files.
@@ -94,14 +94,14 @@ config=types.GenerateContentConfig(
 )
 ```
 
-The raw image bytes are extracted from `response.candidates[0].content.parts[0].inline_data.data` and passed to `save_storyboard_image()`, which writes a `.png` file to the `storyboards/` directory.
+The raw image bytes are extracted from `response.candidates[0].content.parts[0].inline_data.data` and passed to `save_storyboard_image()`, which writes a `.png` file to the `projects/<Title>/images/` directory.
 
 ### Output File Naming
 
-Each storyboard image is saved as:
+Each storyboard image is saved into an `images/` subfolder inside the active project directory:
 
 ```
-storyboards/storyboard_shot_{shot_number}_scene_{scene_number}.png
+projects/Your_Film_Title/images/shot_{shot_number:03d}_scene_{scene_number}.png
 ```
 
 <Note>

@@ -1,7 +1,7 @@
 ---
 title: "Managing the Built-In and Custom Constraint Library"
 sidebarTitle: "Constraint Library"
-description: "Browse 13 director-modeled presets across four constraint categories, learn the YAML schema for each type, and create or edit your own custom constraint sets."
+description: "Browse director-modeled presets across four constraint categories, learn the YAML schema for each type, and create or edit your own custom constraint sets."
 ---
 
 The constraint library is the creative engine that shapes every AI generation in 48HFP-Studio. Rather than manually describing a visual aesthetic or logistical setup in a free-text prompt each time, you define reusable constraint sets once — then activate the combination you want before generating. The tool ships with a comprehensive library of built-in presets modeled after acclaimed directors and real indie shoot scenarios, and you can extend it with as many custom sets as your workflow demands.
@@ -32,7 +32,7 @@ Thirteen presets defining visual economy, lighting and color palette, and audio 
 
 ### Thematic Frameworks (`constraints/thematic/`)
 
-A matching thematic preset exists for each of the 13 directorial visions above, plus one standalone:
+Thirteen presets covering the philosophical spine and emotional arc for each film. Twelve are paired with a directorial vision of the same name; one standalone completes the set:
 
 - `wes_anderson`, `wong_kar_wai`, `david_lynch`, `bong_joon_ho`, `denis_villeneuve`, `alfonso_cuaron`, `greta_gerwig`, `jordan_peele`, `lars_von_trier`, `nicolas_winding_refn`, `paul_thomas_anderson`, `celine_sciamma`, `existential_dread`
 
@@ -180,7 +180,7 @@ Each constraint type has its own YAML schema. The examples below are drawn direc
 
 ## Seeding Defaults on Workspace Init
 
-When you run `48hfp workspace init`, the tool calls `seed_default_constraints()` automatically. This function copies all bundled preset YAML files into the workspace's `constraints/` directory structure:
+When you run `48hfp workspace init`, the tool calls `seed_default_constraints()` automatically. This function writes all bundled default constraint sets into the workspace's `constraints/` directory structure, creating the subdirectories as needed:
 
 ```
 <workspace>/
@@ -190,15 +190,16 @@ When you run `48hfp workspace init`, the tool calls `seed_default_constraints()`
     │   ├── bong_joon_ho.yaml
     │   └── ...
     ├── logistical/
-    │   ├── interior_indie_crew.yaml
-    │   └── interior_dive_bar.yaml
+    │   ├── upper_middle_class_residence.yaml
+    │   ├── shabby_apartment.yaml
+    │   └── ...
     ├── thematic/
     │   ├── bong_joon_ho.yaml
     │   ├── existential_dread.yaml
     │   └── ...
     └── ideas/
         ├── late_night_visitor.yaml
-        └── celebrity_apology_video.yaml
+        └── ...
 ```
 
 Seeding is idempotent — existing constraint files are never overwritten. If you have customized a preset, your version is preserved.

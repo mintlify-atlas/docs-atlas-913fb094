@@ -4,11 +4,11 @@ sidebarTitle: "Prompt Engine"
 description: "PromptBuilder compiles team profile, constraint sets, and the Friday Draw into a 10-section hierarchical system prompt exploiting the LLM Recency Effect."
 ---
 
-Every time you run `48hfp generate`, 48HFP-Studio does not simply forward your Friday Draw to Gemini and hope for the best. The `PromptBuilder` class in `studio/utils/prompt_builder.py` assembles a deterministic, hierarchically structured system prompt from five independent data sources — team profile, directorial vision, thematic framework, idea seed, logistical constraints, and the Friday Draw — and enforces festival compliance by exploiting a fundamental property of large language models called the **Recency Effect**.
+Every time you run `48hfp generate`, 48HFP-Studio does not simply forward your Friday Draw to Gemini and hope for the best. The `PromptBuilder` class in `studio/utils/prompt_builder.py` assembles a deterministic, hierarchically structured system prompt from six independent data sources — team profile, directorial vision, thematic framework, idea seed, logistical constraints, and the Friday Draw — and enforces festival compliance by exploiting a fundamental property of large language models called the **Recency Effect**.
 
 ## The Recency Effect
 
-LLMs weight tokens near the **end** of their context window more heavily when generating a response. 48HFP-Studio exploits this by placing the four immutable festival compliance rules — runtime pacing, verbatim dialogue, required prop, and required character linkage — at the **absolute bottom** of every compiled system prompt, in Section 8. No matter how many creative directives precede them, these rules are the last thing the model reads before it begins generating, making them the hardest constraints to accidentally violate.
+LLMs weight tokens near the **end** of their context window more heavily when generating a response. 48HFP-Studio exploits this by placing the four immutable festival compliance rules — runtime pacing, verbatim dialogue, required prop, and required character linkage — at the **absolute bottom** of every compiled system prompt, in Section 10. No matter how many creative directives precede them, these rules are the last thing the model reads before it begins generating, making them the hardest constraints to accidentally violate.
 
 ## 10-Section Prompt Hierarchy
 

@@ -1,5 +1,5 @@
 ---
-title: "Generating a Festival-Compliant Film Treatment"
+title: "Generating a Festival-Compliant Film Treatment with AI"
 sidebarTitle: "Film Treatment"
 description: "Walk through the AI treatment generation flow, the 6-part structured output, and what every field in the Festival Compliance Checklist actually verifies."
 ---
@@ -87,7 +87,7 @@ Before generating, confirm the following are configured:
     If `response.parsed` is a populated `TreatmentOutput`, it is returned directly. Otherwise the engine falls back to `TreatmentOutput.model_validate_json(response.text)` for manual Pydantic validation.
   </Step>
   <Step title="Convert to Markdown and Save">
-    `convert_treatment_to_markdown()` renders the structured object as a human-readable Markdown document. `save_treatment_output()` scans the output directory for existing `treatment_v*.md` files, increments to the next zero-padded version, and writes the file — **never overwriting an existing draft**.
+    `convert_treatment_to_markdown()` renders the structured object as a human-readable Markdown document. `save_treatment_output()` scans the project directory (`projects/<Title>/`) for existing `treatment_v*.md` files, increments to the next zero-padded version, and writes the file — **never overwriting an existing draft**.
   </Step>
   <Step title="Display in the Output Pane">
     The TUI pushes the Markdown string to the Output Pane and unmounts the `LoadingIndicator`. A toast notification confirms the saved file path. The **Revision Pane** becomes visible at the bottom of the Output Pane.

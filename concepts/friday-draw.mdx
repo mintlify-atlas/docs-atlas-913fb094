@@ -4,7 +4,7 @@ sidebarTitle: "Friday Draw"
 description: "The Friday Draw records 7 required festival elements — genres, character, prop, verbatim line — locking every AI generation to official competition rules."
 ---
 
-At the start of every 48-hour film competition, teams gather for the **Friday Night Draw**: a kickoff event where a festival organiser reveals the required elements every film must include. 48HFP-Studio models this moment as the `FridayDraw` object — a seven-field Pydantic record you populate immediately after the draw and save to `draw.yaml` in your active workspace. From that point forward, every AI generation request reads the draw automatically; the `PromptBuilder` injects the draw data into Section 7 of the system prompt and re-enforces all four of its immutable rules in Section 8 at the very bottom of context.
+At the start of every 48-hour film competition, teams gather for the **Friday Night Draw**: a kickoff event where a festival organiser reveals the required elements every film must include. 48HFP-Studio models this moment as the `FridayDraw` object — a seven-field Pydantic record you populate immediately after the draw and save to `draw.yaml` in your active workspace. From that point forward, every AI generation request reads the draw automatically; the `PromptBuilder` injects the draw data into Section 9 of the system prompt and re-enforces all four of its immutable rules in Section 10 at the very bottom of context.
 
 ## The `FridayDraw` Model
 
@@ -119,10 +119,10 @@ created_at: "2025-07-18T21:30:00.000000"
 The `PromptBuilder` reads `draw.yaml` at compile time and injects the data in two dedicated sections of the system prompt:
 
 <Steps>
-  <Step title="Section 7 — Friday Night Draw Kickoff Input">
+  <Step title="Section 9 — Friday Night Draw Kickoff Input">
     The seven fields appear verbatim as labelled parameters so the AI understands what was actually drawn at the festival.
   </Step>
-  <Step title="Section 8 — Immutable Festival Rules (Recency Effect)">
+  <Step title="Section 10 — Immutable Festival Rules (Recency Effect)">
     The same prop, line, and character values are re-stated as four hard enforcement rules anchored at the **absolute bottom** of the context window, maximising LLM compliance via the Recency Effect.
   </Step>
 </Steps>

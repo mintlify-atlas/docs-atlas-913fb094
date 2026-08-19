@@ -1,7 +1,7 @@
 ---
-title: "Safe-Write Versioning for Treatments, Screenplays, and Shot Lists"
+title: "Safe-Write Versioning for All 48HFP-Studio Outputs"
 sidebarTitle: "Versioning"
-description: "Understand the zero-padded non-overwrite versioning system that protects every generated draft, and learn how to browse and reload previous versions in the TUI."
+description: "Understand the zero-padded non-overwrite versioning system that protects every draft, and learn how to browse and reload previous versions in the TUI."
 ---
 
 In a 48-hour film competition, every draft of your treatment or screenplay has potential value. A revision that takes the story in the wrong direction should never cost you the previous draft. 48HFP-Studio enforces a **Safe-Write versioning system** across all generated outputs: every file is written to a new version slot, and existing files are never overwritten or deleted.
@@ -33,19 +33,18 @@ your_workspace/
 │   ├── thematic/              # Thematic Framework YAMLs
 │   ├── logistical/            # Logistical Constraint YAMLs
 │   └── seeds/                 # Idea Seed YAMLs
-├── projects/
-│   └── Your_Film_Title/       # One folder per film title (auto-created)
-│       ├── treatment_v01.md
-│       ├── treatment_v02.md
-│       ├── treatment_v03.md
-│       ├── script_v01.fountain
-│       ├── script_v02.fountain
-│       └── assets/
-│           └── shotlist_v01.csv
-└── storyboards/
-    ├── storyboard_shot_1_scene_1.png
-    ├── storyboard_shot_2_scene_1.png
-    └── ...
+└── projects/
+    └── Your_Film_Title/       # One folder per film title (auto-created)
+        ├── treatment_v01.md
+        ├── treatment_v02.md
+        ├── treatment_v03.md
+        ├── script_v01.fountain
+        ├── script_v02.fountain
+        ├── shotlist_v01.csv
+        └── images/
+            ├── shot_001_scene_1.png
+            ├── shot_002_scene_1.png
+            └── ...
 ```
 
 Each file type lives in a predictable location within the project folder for its film title.
@@ -56,8 +55,8 @@ Each file type lives in a predictable location within the project folder for its
 |-------------|--------------|
 | Film treatments | `projects/<Title>/treatment_v01.md`, `treatment_v02.md`, … |
 | Screenplays | `projects/<Title>/script_v01.fountain`, `script_v02.fountain`, … |
-| Shot lists | `assets/shotlist_v01.csv`, `shotlist_v02.csv`, … |
-| Storyboard images | `storyboards/storyboard_shot_{N}_scene_{M}.png` |
+| Shot lists | `projects/<Title>/shotlist_v01.csv`, `shotlist_v02.csv`, … |
+| Storyboard images | `projects/<Title>/images/shot_{NNN}_scene_{M}.png` |
 
 ## How Versioning Works Under the Hood
 
@@ -78,7 +77,7 @@ A `while True` loop then confirms the candidate filename does not already exist 
 
 ### Shot Lists
 
-`save_shotlist_csv()` in `asset_store.py` follows the same zero-padded scan-and-increment pattern for `shotlist_v*.csv` files in the `assets/` directory.
+`save_shotlist_csv()` in `asset_store.py` follows the same zero-padded scan-and-increment pattern for `shotlist_v*.csv` files. By default, shot lists are saved to `projects/<Title>/shotlist_v*.csv` alongside treatments and screenplays in the project folder.
 
 ## Loading Previous Drafts
 

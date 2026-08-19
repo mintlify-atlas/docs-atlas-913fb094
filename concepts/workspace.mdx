@@ -1,7 +1,7 @@
 ---
 title: "Project Workspaces: Organizing Your 48HFP Film Assets"
 sidebarTitle: "Workspace"
-description: "A portable project directory holding every 48HFP film asset — profile, draw, constraint sets, versioned treatments, screenplays, and storyboards."
+description: "A portable project directory holding every 48HFP film asset — team profile, Friday draw, all four constraint libraries, and versioned treatment outputs."
 ---
 
 A **workspace** in 48HFP-Studio is a self-contained project directory that holds every asset belonging to a single 48-hour film: your team profile, Friday night draw data, all four constraint-set libraries, and every versioned output the pipeline produces. Because the active workspace path is tracked globally in `~/.48hfp/global_state.yaml`, you can maintain several workspaces on disk — one per competition year, city heat, or experiment — and switch between them instantly without touching any files by hand.
@@ -19,10 +19,8 @@ your_workspace/
 │   ├── directorial/      # DirectorialVision YAML files
 │   ├── thematic/         # ThematicFramework YAML files
 │   └── ideas/            # IdeaSeed YAML files
-├── outputs/              # versioned Markdown treatments  (v01.md, v02.md …)
-├── screenplays/          # versioned .fountain screenplays
-├── assets/               # exported .csv StudioBinder shot lists
-└── storyboards/          # generated .png pre-vis storyboard frames
+├── projects/             # named project subdirectories
+└── outputs/              # versioned Markdown treatments (v01.md, v02.md …)
 ```
 
 <Note>

@@ -1,7 +1,7 @@
 ---
-title: "Navigating the 48HFP-Studio Terminal Interface"
+title: "Navigating the 48HFP-Studio TUI Views and Shortcuts"
 sidebarTitle: "TUI Walkthrough"
-description: "Tour the Textual TUI layout — persistent Header HUD, Navigation Sidebar, and the four split-pane workspace views — with every keyboard shortcut mapped."
+description: "Tour the Textual TUI layout — persistent Header HUD, Navigation Sidebar, and the four workspace views — with every keyboard shortcut mapped."
 ---
 
 48HFP-Studio ships as a fully keyboard-navigable Terminal User Interface built with [Textual](https://textual.textualize.io/). Every workspace — treatments, screenplays, shot lists, and storyboards — lives inside a single terminal session. Once you launch the app, you never need to leave the terminal to complete your entire pre-production pipeline.
@@ -65,7 +65,7 @@ All bindings are registered on `StudioApp` and work from any view.
     - **Revision Pane:** A docked sub-panel inside the Output Pane that exposes a notes text area, a **🔄 Submit Revision** button, and a **🎬 Generate Screenplay [S]** button. It only appears after a treatment has been generated or loaded.
   </Tab>
   <Tab title="Screenplay Workspace">
-    A **paginated portrait-paper view** that displays the active `.fountain` screenplay. The page container is 76 characters wide with up to 52 lines per page, simulating a physical script page.
+    A **paginated portrait-paper view** that displays the active `.fountain` screenplay. Lines are word-wrapped to `PAGE_WIDTH = 68` characters with up to `LINES_PER_PAGE = 52` lines per page, simulating a physical script page.
 
     - **Fountain syntax highlighting** is applied via a custom `RegexHighlighter`: scene headings (`INT./EXT.`) render in bold cyan, character names in bold yellow, parentheticals in italic magenta, dialogue in bold green, and transitions in bold white.
     - **Page Up / Page Down** toolbar buttons and a page indicator (`Page X of Y`) navigate between pages.
@@ -109,7 +109,7 @@ The following modals are accessible from the sidebar or keyboard shortcuts. Each
   Browse all versioned treatments (`treatment_v*.md`), screenplays (`script_v*.fountain`), and shot lists from the active workspace. Selecting a file loads it as the active document in the corresponding workspace view.
 </Accordion>
 
-<Accordion title="Constraint Library [C]">
+<Accordion title="Constraint Library [L]">
   Full CRUD interface for all four constraint set types: Logistical Constraints, Directorial Visions, Thematic Frameworks, and Idea Seeds. Activate any constraint directly from this screen.
 </Accordion>
 
